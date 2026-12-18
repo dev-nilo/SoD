@@ -10,7 +10,12 @@ import { reportActivity } from "@/lib/report-activity";
 import { exportSodAnalysisXlsx } from "@/lib/sod-export";
 import { buildChamadoNote, buildEmailNote, NO_CONFLICT_NOTE, SCENARIO_LABEL, type SodScenario } from "@/lib/sod-notes";
 import { parseProfileReport } from "@/lib/profile-report-import";
-import { analyzeProfileRisks, matchProfileFunctionalities, selectRisksWithAddedFunctionality } from "@/lib/sod-analysis";
+import {
+  analyzeProfileRisks,
+  listAddedFunctionalities,
+  matchProfileFunctionalities,
+  selectRisksWithAddedFunctionality,
+} from "@/lib/sod-analysis";
 import type { ProfileFunctionalityRow, SodActivity, SodRisk, SodRiskMappings } from "@/types";
 
 /**
@@ -83,6 +88,11 @@ export function useSodAnalysis() {
     [matchedFunctionalities, risks, activities, mappings]
   );
 
+  const addedFunctionalities = useMemo(
+    () => listAddedFunctionalities(profileRows, varCatalog, allTriggeredRisks),
+    [profileRows, varCatalog, allTriggeredRisks]
+  );
+
   // Na criação de perfil tudo é novo, então o filtro "só adicionadas" não se aplica.
   const filterOnlyAdded = cenario === "manutencao" && onlyAdded;
   const triggeredRisks = useMemo(
@@ -146,7 +156,8 @@ export function useSodAnalysis() {
     setTicket,
     copyNote,
     exportXlsx,
-    addedCount: profileRows.filter((r) => r.status === "Adicionado").length,
+    addedCount: addedFunctionalities.length,
+    addedFunctionalities,
     unmatchedCount: profileRows.length - matchedFunctionalities.length,
     triggeredRisks,
     allTriggeredRisksCount: allTriggeredRisks.length,

@@ -27,6 +27,15 @@ export function matchProfileFunctionalities(
     .filter((m): m is MatchedProfileFunctionality => m !== null);
 }
 
+/**
+ * Whether a profile-report status marks the line as added by this ticket.
+ * Report exports spell it "Adicionado" or "Adicionada" depending on the
+ * source, so both count.
+ */
+export function isAddedStatus(status: string): boolean {
+  return /^adicionad[oa]$/i.test(status.trim());
+}
+
 function cartesianProduct<T>(lists: T[][]): T[][] {
   return lists.reduce<T[][]>((acc, list) => acc.flatMap((combo) => list.map((item) => [...combo, item])), [[]]);
 }
@@ -74,5 +83,39 @@ export function analyzeProfileRisks(
 }
 
 export function selectRisksWithAddedFunctionality(triggered: TriggeredRisk[]): TriggeredRisk[] {
-  return triggered.filter((t) => t.matches.some((m) => m.status === "Adicionado"));
+  return triggered.filter((t) => t.matches.some((m) => isAddedStatus(m.status)));
+}
+
+/** One functionality the ticket adds to the profile, as listed for the analyst to check. */
+export interface AddedFunctionality {
+  name: string;
+  /** False when it didn't match the VAR catalog, so the risk matrix couldn't evaluate it. */
+  recognized: boolean;
+  /** True when it takes part in at least one triggered risk combination. */
+  inRisk: boolean;
+}
+
+/**
+ * Lists the profile lines a maintenance ticket adds, in report order, so
+ * the analyst can see exactly which functionalities are under review —
+ * and which of them the analysis couldn't judge (not in the VAR catalog).
+ */
+export function listAddedFunctionalities(
+  rows: ProfileFunctionalityRow[],
+  catalog: VarCatalogItem[],
+  triggered: TriggeredRisk[]
+): AddedFunctionality[] {
+  const riskyIds = new Set(
+    triggered.flatMap((t) => t.matches.filter((m) => isAddedStatus(m.status)).map((m) => m.functionality.id))
+  );
+  return rows
+    .filter((row) => isAddedStatus(row.status))
+    .map((row) => {
+      const item = matchFunctionality(row.funcionalidade, catalog, null).matchedItem;
+      return {
+        name: row.funcionalidade,
+        recognized: item != null,
+        inRisk: item != null && riskyIds.has(item.id),
+      };
+    });
 }

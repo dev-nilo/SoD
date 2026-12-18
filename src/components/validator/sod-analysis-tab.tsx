@@ -23,6 +23,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { useSodAnalysis } from "@/hooks/use-sod-analysis";
+import { isAddedStatus } from "@/lib/sod-analysis";
 import { SCENARIO_LABEL, type SodScenario } from "@/lib/sod-notes";
 import { cn } from "@/lib/utils";
 
@@ -32,6 +33,8 @@ const KIND_LABEL: Record<string, string> = {
 };
 
 const SCENARIOS: SodScenario[] = ["manutencao", "criacao"];
+
+const ADDED_PREVIEW_LIMIT = 10;
 
 type NoteKind = "chamado" | "email" | "aprovado";
 
@@ -44,6 +47,10 @@ const NOTE_LABEL: Record<NoteKind, string> = {
 export function SodAnalysisTab() {
   const analysis = useSodAnalysis();
   const [copied, setCopied] = useState<NoteKind | null>(null);
+  const [showAllAdded, setShowAllAdded] = useState(false);
+  const visibleAdded = showAllAdded
+    ? analysis.addedFunctionalities
+    : analysis.addedFunctionalities.slice(0, ADDED_PREVIEW_LIMIT);
 
   const copy = async (kind: NoteKind) => {
     try {
@@ -148,7 +155,10 @@ export function SodAnalysisTab() {
                 <span>
                   {analysis.profileRows.length} funcionalidades no relatório
                 </span>
-                <span>{analysis.addedCount} adicionadas</span>
+                <span>
+                  {analysis.addedCount}{" "}
+                  {analysis.addedCount === 1 ? "adicionada" : "adicionadas"}
+                </span>
                 {analysis.unmatchedCount > 0 && (
                   <span className="flex items-center gap-1 text-warning">
                     <FileWarning className="w-3.5 h-3.5" />
@@ -183,6 +193,43 @@ export function SodAnalysisTab() {
           </CardHeader>
 
           <CardContent className="space-y-3">
+            {analysis.cenario === "manutencao" && (
+              <div className="rounded-xl border border-border bg-muted/40 p-3 space-y-2">
+                <p className="text-xs font-medium text-foreground">
+                  Funcionalidades adicionadas neste ticket ({analysis.addedCount})
+                </p>
+                {analysis.addedCount === 0 ? (
+                  <p className="text-xs text-muted-foreground">
+                    O relatório não marca nenhuma funcionalidade como adicionada.
+                  </p>
+                ) : (
+                  <ul className="space-y-1">
+                    {visibleAdded.map((f, i) => (
+                      <li key={`${f.name}-${i}`} className="flex flex-wrap items-center gap-2 text-xs">
+                        <span className="font-mono text-foreground">{f.name}</span>
+                        {f.inRisk && <Badge variant="destructive">em risco</Badge>}
+                        {!f.recognized && (
+                          <Badge variant="warning">
+                            <FileWarning className="w-3 h-3" />
+                            não reconhecida no VAR
+                          </Badge>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {analysis.addedCount > ADDED_PREVIEW_LIMIT && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAllAdded((v) => !v)}
+                    className="text-xs font-medium text-primary hover:underline"
+                  >
+                    {showAllAdded ? "Mostrar menos" : `Ver todas (${analysis.addedCount})`}
+                  </button>
+                )}
+              </div>
+            )}
+
             <div className="flex flex-wrap gap-2 pb-1">
               {analysis.triggeredRisks.length > 0
                 ? [noteButton("chamado"), noteButton("email")]
@@ -231,7 +278,7 @@ export function SodAnalysisTab() {
                         <p className="text-muted-foreground font-mono">
                           {m.functionality.name}
                         </p>
-                        {m.status === "Adicionado" && (
+                        {isAddedStatus(m.status) && (
                           <Badge variant="destructive">
                             Adicionado neste ticket
                           </Badge>

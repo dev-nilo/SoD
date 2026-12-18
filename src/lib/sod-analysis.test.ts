@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { analyzeProfileRisks, matchProfileFunctionalities, selectRisksWithAddedFunctionality } from "@/lib/sod-analysis";
+import {
+  analyzeProfileRisks,
+  isAddedStatus,
+  listAddedFunctionalities,
+  matchProfileFunctionalities,
+  selectRisksWithAddedFunctionality,
+} from "@/lib/sod-analysis";
 import type { MatchedProfileFunctionality, ProfileFunctionalityRow, SodActivity, SodRisk, VarCatalogItem } from "@/types";
 
 const catalog: VarCatalogItem[] = [
@@ -77,5 +83,34 @@ describe("selectRisksWithAddedFunctionality", () => {
       { risk, matches: [{ activity: activities[0], functionality: catalog[0], status: "Não alterado" }] },
     ];
     expect(selectRisksWithAddedFunctionality(triggered)).toHaveLength(1);
+  });
+});
+
+describe("listAddedFunctionalities", () => {
+  const rows: ProfileFunctionalityRow[] = [
+    { perfil: "P", sistema: "S", funcionalidade: "[01] Manter cadastro", status: "Adicionado" },
+    { perfil: "P", sistema: "S", funcionalidade: "[02] Aprovar baixa", status: "Não alterado" },
+    { perfil: "P", sistema: "S", funcionalidade: "[03] Sem relação", status: "Adicionado" },
+    { perfil: "P", sistema: "S", funcionalidade: "Nada a ver com nada", status: "Adicionado" },
+  ];
+
+  it("lists only added rows, flagging risk involvement and catalog recognition", () => {
+    const profile = matchProfileFunctionalities(rows, catalog);
+    const triggered = analyzeProfileRisks(profile, [risk], activities, { SOD_001: [10, 20] });
+    expect(listAddedFunctionalities(rows, catalog, triggered)).toEqual([
+      { name: "[01] Manter cadastro", recognized: true, inRisk: true },
+      { name: "[03] Sem relação", recognized: true, inRisk: false },
+      { name: "Nada a ver com nada", recognized: false, inRisk: false },
+    ]);
+  });
+});
+
+describe("isAddedStatus", () => {
+  it("accepts both spellings the report exports use", () => {
+    expect(isAddedStatus("Adicionado")).toBe(true);
+    expect(isAddedStatus("Adicionada")).toBe(true);
+    expect(isAddedStatus(" adicionada ")).toBe(true);
+    expect(isAddedStatus("Não alterado")).toBe(false);
+    expect(isAddedStatus("")).toBe(false);
   });
 });
