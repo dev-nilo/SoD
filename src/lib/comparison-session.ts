@@ -20,7 +20,7 @@ function splitFunctionalityLines(rawText: string): string[] {
 
 /**
  * Turns raw RM input text into Comparison Rows against a VAR Catalog. Pure:
- * no React, no fetch — the catalog and module are passed in, never fetched.
+ * no React, no fetch; the catalog and module are passed in.
  */
 export function buildComparisonRows(
   rawText: string,
@@ -43,8 +43,8 @@ export function buildComparisonRows(
 /**
  * Folds a set of user decisions onto freshly computed rows. Rows are always
  * rebuilt from scratch when the catalog or module filter changes; overrides
- * live apart from them precisely so that rebuild never has to discard a
- * decision already made — see OverrideMap in comparison-row.ts.
+ * live apart from them so that rebuild never has to discard a
+ * decision already made. See OverrideMap in comparison-row.ts.
  */
 export function applyOverrides(rows: ComparisonRow[], overrides: OverrideMap): ComparisonRow[] {
   return rows.map((r) => {
@@ -74,7 +74,7 @@ export function assignManualMatch(overrides: OverrideMap, rowId: string, item: V
 }
 
 /**
- * A session is resolved once every row has reached Exato — nothing left
+ * A session is resolved once every row has reached Exato, with nothing left
  * Divergente or Não Encontrado, and there's at least one row to show for it.
  */
 export function selectIsSessionResolved(rows: ComparisonRow[]): boolean {

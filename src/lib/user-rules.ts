@@ -7,7 +7,7 @@ export type Permission = "manage-users" | "edit-catalog" | "edit-sod-curation" |
 /**
  * Plain users run the analyses (Validador, SoD, Comparador) and read the
  * reference data; everything that changes what *other* users' analyses see
- * — users, the VAR catalog, the SoD curation — is admin-only.
+ * (users, the VAR catalog, the SoD curation) is admin-only.
  */
 export function can(role: UserRole, _permission: Permission): boolean {
   return role === "admin";

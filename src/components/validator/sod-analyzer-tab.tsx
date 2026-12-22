@@ -12,7 +12,7 @@ type SodTab = "analisar" | "curadoria";
 
 export function SodAnalyzerTab() {
   const [tab, setTab] = useState<SodTab>("analisar");
-  // A curadoria muda o resultado das análises de todos — só admins editam.
+  // A curadoria muda o resultado das análises de todos, então só admins editam.
   const canCurate = can(useCurrentUser().role, "edit-sod-curation");
 
   return (

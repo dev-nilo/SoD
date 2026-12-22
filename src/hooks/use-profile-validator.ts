@@ -9,7 +9,7 @@ import type { ComparisonRow, FilterStatus, VarCatalogItem } from "@/types";
 /**
  * Composition root: wires the VAR Catalog adapter to the pure comparison
  * session in src/lib/comparison-session.ts, plus the profile form fields.
- * Callers should only ever need this hook — the split behind it is internal.
+ * Callers should only need this hook; the split behind it is internal.
  */
 export function useProfileValidator() {
   // Configuração do perfil

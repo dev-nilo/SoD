@@ -15,8 +15,8 @@ export const varCatalogItems = pgTable("var_catalog_items", {
 });
 
 /**
- * Riscos de Segregação de Função (SoD), sem as atividades que os configuram
- * — essa ligação é o que sod_risk_activities registra, curada à mão.
+ * Riscos de Segregação de Função (SoD), sem as atividades que os configuram.
+ * Essa ligação é o que sod_risk_activities registra, curada à mão.
  */
 export const sodRisks = pgTable("sod_risks", {
   id: text("id").primaryKey(), // código natural do risco, ex: "SOD_001", "SAT_004.2"
@@ -35,7 +35,7 @@ export const sodActivities = pgTable("sod_activities", {
 
 /**
  * Quais funcionalidades do VAR cada atividade exige (dado de referência,
- * vindo do relatório de atividades do sistema — não curado).
+ * vindo do relatório de atividades do sistema, não curado).
  */
 export const sodActivityFunctionalities = pgTable(
   "sod_activity_functionalities",

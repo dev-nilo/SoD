@@ -6,8 +6,8 @@ const FUZZY_MATCH_THRESHOLD = 0.72;
 
 /**
  * Divergências com confiança igual ou acima disso vêm de correspondências
- * estruturais (formatação ou código hierárquico idêntico) — na prática, o
- * mesmo item do catálogo. Abaixo disso, a confiança vem só de similaridade
+ * estruturais (formatação ou código hierárquico idêntico), que na prática
+ * apontam o mesmo item do catálogo. Abaixo disso, a confiança vem só de similaridade
  * textual e merece revisão manual antes de aprovar.
  */
 const HIGH_CONFIDENCE_THRESHOLD = 90;
@@ -15,7 +15,7 @@ const HIGH_CONFIDENCE_THRESHOLD = 90;
 /**
  * Elegível para aprovação em lote: uma divergência ainda não resolvida cuja
  * confiança bate o piso estrutural acima. Uma vez aceita, a linha já vira
- * "Exato" e para de ser elegível — não é preciso checar proveniência aqui.
+ * "Exato" e para de ser elegível, então não é preciso checar proveniência aqui.
  */
 export function isHighConfidenceDivergence(row: ComparisonRow): boolean {
   return row.status === "Divergente" && row.confidence >= HIGH_CONFIDENCE_THRESHOLD;

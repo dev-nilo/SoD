@@ -8,7 +8,7 @@ import { requireUser } from "@/lib/server/session";
 
 /**
  * Replaces the full set of activities curated for one risk. The curator
- * always sends the complete list for the risk — simpler than diffing
+ * always sends the complete list for the risk, which is simpler than diffing
  * add/remove, and the set per risk is small (a handful of activities).
  */
 export async function PUT(request: NextRequest, { params }: { params: Promise<{ riskId: string }> }) {

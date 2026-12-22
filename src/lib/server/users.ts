@@ -14,7 +14,7 @@ export interface AdminUserView {
   createdAt: string;
 }
 
-/** Every user, without password hashes — the shape the admin screen lists. */
+/** Every user, without password hashes, in the shape the admin screen lists. */
 export async function listUsers(): Promise<AdminUserView[]> {
   const rows = await getDb().select().from(users).orderBy(desc(users.active), users.fullName);
   return rows.map((r) => ({

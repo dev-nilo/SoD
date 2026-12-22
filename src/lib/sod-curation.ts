@@ -4,7 +4,7 @@ export type SodCurationFilter = "ALL" | "Mapeado" | "Pendente";
 
 /**
  * Pure curation-session helpers: no React, no fetch. Mirrors the shape of
- * comparison-session.ts — mappings are the analogue of overrides, kept
+ * comparison-session.ts: mappings are the analogue of overrides, kept
  * apart from the risk/activity reference data they're curated against.
  */
 
@@ -46,7 +46,7 @@ export function selectFilteredActivities(activities: SodActivity[], searchQuery:
 }
 
 /**
- * The functionalities a set of selected activities jointly requires — the
+ * The functionalities a set of selected activities jointly requires. It is the
  * preview that lets a curator sanity-check their pick before saving.
  */
 export function selectImpliedFunctionalityIds(activityIds: number[], activities: SodActivity[]): number[] {

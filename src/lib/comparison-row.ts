@@ -4,7 +4,7 @@ import type { ComparisonRow, OverrideKind, VarCatalogItem } from "@/types";
  * A user decision recorded against a row, keyed by rowId. Kept apart from
  * the computed ComparisonRow[] so recomputing matches (catalog or module
  * changed) never has to know about, or accidentally discard, decisions
- * already made — see applyOverrides in comparison-session.ts.
+ * already made. See applyOverrides in comparison-session.ts.
  */
 export type Override = { item: VarCatalogItem; kind: OverrideKind };
 export type OverrideMap = Record<string, Override>;

@@ -7,7 +7,7 @@ import type { SodActivity, SodRisk } from "../src/types";
 /**
  * One-off conversion: reads the SoD reference exports the user dropped in
  * samples/ and writes src/data/sod-catalog.json in app shape. Run again
- * only if the source spreadsheets are replaced with a fresher export —
+ * only if the source spreadsheets are replaced with a fresher export;
  * this never runs at request time.
  */
 

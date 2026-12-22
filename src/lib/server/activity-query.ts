@@ -4,7 +4,7 @@ import { getDb } from "@/db";
 import { activityLog, users } from "@/db/schema";
 import type { ActivityEntry } from "@/lib/activity-kinds";
 
-/** Most recent activity, newest first — one user's, or everyone's when userId is omitted. */
+/** Most recent activity, newest first: one user's, or everyone's when userId is omitted. */
 export async function listActivity({ userId, limit = 200 }: { userId?: number; limit?: number }): Promise<ActivityEntry[]> {
   const query = getDb()
     .select({

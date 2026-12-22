@@ -25,8 +25,8 @@ function byKey(rows: ProfileFunctionalityRow[]): Map<string, ProfileFunctionalit
 
 /**
  * Compares a reference ("espelho") profile with a requested one, both read
- * from profile reports. Functionalities are matched by canonicalKey — the
- * same case/spacing/code-padding normalization the Validador uses — and
+ * from profile reports. Functionalities are matched by canonicalKey (the
+ * same case/spacing/code-padding normalization the Validador uses), and
  * rows the report marks as removed are not part of either profile.
  */
 export function compareProfiles(mirror: ProfileFunctionalityRow[], requested: ProfileFunctionalityRow[]): ProfileComparison {

@@ -36,7 +36,7 @@ export interface SodNoteInput {
   triggeredRisks: TriggeredRisk[];
 }
 
-// The note texts below are the original Barril Dobrado's, word for word —
+// The note texts below are the original Barril Dobrado's, word for word, because
 // analysts paste them into tickets and approval e-mails.
 
 export function buildChamadoNote({ date, perfil, modulo, cenario, triggeredRisks }: SodNoteInput): string {

@@ -97,7 +97,7 @@ export interface CatalogDiff {
   added: VarCatalogItem[];
   updated: VarCatalogItem[];
   unchanged: number;
-  /** In the catalog but not in the upload — reported, never deleted (SoD curation may reference them). */
+  /** In the catalog but not in the upload: reported, never deleted (SoD curation may reference them). */
   missing: VarCatalogItem[];
 }
 

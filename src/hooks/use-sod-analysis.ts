@@ -166,7 +166,7 @@ export function useSodAnalysis() {
   };
 
   return {
-    // Whether the catalog and risk matrix are both in — matching and risk
+    // Whether the catalog and risk matrix are both in. Matching and risk
     // evaluation give misleadingly low numbers (everything unmatched, 0
     // curated risks) until both have landed, so callers gate their results
     // display on this rather than showing those numbers mid-fetch.

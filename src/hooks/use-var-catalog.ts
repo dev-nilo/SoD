@@ -22,7 +22,7 @@ const DEFAULT_MODULES: ModuleOption[] = [{ id: "0", name: "Todos os Módulos (Se
  * Fetch adapter for the VAR Catalog: loads it from Postgres via /api/catalog
  * on mount, and lets callers add a new entry or import a whole "Base VAR"
  * spreadsheet. Owns nothing about matching or
- * comparison sessions — see src/lib/comparison-session.ts for that.
+ * comparison sessions; see src/lib/comparison-session.ts for that.
  */
 export function useVarCatalog() {
   const [varCatalog, setVarCatalog] = useState<VarCatalogItem[]>([]);
