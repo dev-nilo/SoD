@@ -60,7 +60,7 @@ export function ComparisonTab({
             />
           </div>
 
-          <div className="flex items-center gap-1 bg-background p-1 rounded-lg border border-border text-sm">
+          <div className="flex items-center gap-1 bg-background p-1 rounded-lg border border-border text-sm overflow-x-auto whitespace-nowrap max-w-full">
             {FILTERS.map((f) => (
               <button
                 key={f.value}
@@ -77,7 +77,7 @@ export function ComparisonTab({
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {highConfidenceCount > 0 && (
             <Button
               variant="warning"

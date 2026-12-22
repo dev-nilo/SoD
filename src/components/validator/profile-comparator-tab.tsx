@@ -90,7 +90,7 @@ export function ProfileComparatorTab() {
 
       {result && (
         <Card>
-          <CardHeader className="flex-row items-center justify-between gap-3 space-y-0">
+          <CardHeader className="flex flex-col gap-3 space-y-0 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <CardTitle>
                 {comparison.mirror.profileName} × {comparison.requested.profileName}

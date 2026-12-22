@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, Database, FileSpreadsheet, Plus } from "lucide-react";
+import { AlertTriangle, FileSpreadsheet, Plus } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -91,24 +91,17 @@ export function CatalogTab({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-muted/40 p-3.5 rounded-xl border border-border">
-        <div className="flex items-center gap-2">
-          <Database className="w-4 h-4 text-foreground" />
-          <Badge>{varCatalog.length} funcionalidades</Badge>
+      {canEdit && (
+        <div className="flex flex-wrap gap-2 bg-muted/40 p-3.5 rounded-xl border border-border">
+          <FileButton accept=".xlsx,.xls" icon={FileSpreadsheet} disabled={importing} onFile={onImportFile}>
+            {importing ? "Importando..." : "Importar planilha da Base VAR"}
+          </FileButton>
+          <Button variant="secondary" onClick={handleAdd}>
+            <Plus className="w-3.5 h-3.5" />
+            Adicionar nova ao dicionário
+          </Button>
         </div>
-
-        {canEdit && (
-          <div className="flex flex-wrap gap-2">
-            <FileButton accept=".xlsx,.xls" icon={FileSpreadsheet} disabled={importing} onFile={onImportFile}>
-              {importing ? "Importando..." : "Importar planilha da Base VAR"}
-            </FileButton>
-            <Button variant="secondary" onClick={handleAdd}>
-              <Plus className="w-3.5 h-3.5" />
-              Adicionar nova ao dicionário
-            </Button>
-          </div>
-        )}
-      </div>
+      )}
 
       {importError && (
         <p className="flex items-center gap-1.5 text-xs text-destructive">

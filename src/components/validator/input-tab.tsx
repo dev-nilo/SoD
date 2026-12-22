@@ -18,7 +18,7 @@ export function InputTab({ rawInputText, onRawInputTextChange, onFileUpload }: I
 
   return (
     <Card>
-      <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 space-y-0">
+      <CardHeader className="flex flex-col gap-3 space-y-0 sm:flex-row sm:items-center sm:justify-between">
         <CardTitle className="flex items-center gap-2">
           <FileText className="w-4 h-4 text-primary" />
           Funcionalidades do RM

@@ -74,14 +74,14 @@ export function SodAnalysisTab() {
         <div className="flex flex-wrap items-end gap-4">
           <div className="space-y-1.5">
             <Label>Cenário</Label>
-            <div className="flex items-center gap-1 bg-background p-1 rounded-lg border border-border w-fit text-sm">
+            <div className="flex h-9 items-center gap-1 bg-background p-1 rounded-lg border border-border w-fit text-sm">
               {SCENARIOS.map((c) => (
                 <button
                   key={c}
                   type="button"
                   onClick={() => analysis.setCenario(c)}
                   className={cn(
-                    "px-3 py-1.5 rounded-md transition-colors",
+                    "h-full px-3 rounded-md transition-colors",
                     analysis.cenario === c
                       ? "bg-secondary text-secondary-foreground font-medium"
                       : "text-muted-foreground hover:text-foreground"
@@ -150,7 +150,7 @@ export function SodAnalysisTab() {
 
       {analysis.profileRows.length > 0 && !analysis.loadingReferenceData && (
         <Card>
-          <CardHeader className="flex-row items-center justify-between gap-3 space-y-0">
+          <CardHeader className="flex flex-col gap-3 space-y-0 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-1">
               <CardTitle>Riscos encontrados</CardTitle>
               <p className="text-xs text-muted-foreground">
