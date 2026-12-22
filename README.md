@@ -1,4 +1,4 @@
-# SoD — Validador de Perfil & Gerador de Importa VAR
+# SoD: Validador de Perfil & Gerador de Importa VAR
 
 > **In English:** A Next.js app that reconciles permission profiles between the TOTVS RM ERP and the VAR catalog. It matches functionalities automatically (exact, code-normalized and fuzzy/Levenshtein), lets analysts fix the remaining links by hand, and exports a CSV for import into VAR. Built with Next.js, TypeScript, shadcn/ui, Drizzle ORM, PostgreSQL (Neon) and Vitest. **Live:** [sod-theta.vercel.app](https://sod-theta.vercel.app)
 

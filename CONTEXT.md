@@ -21,7 +21,7 @@ The current run's full set of Comparison Rows for one Profile, plus the actions 
 _Avoid_: validator state, results.
 
 **Status**:
-A Comparison Row's current truth: `Exato` (matched, correct), `Divergente` (matched, but the RM text differs from the catalog entry), or `Não Encontrado` (no acceptable match). Always reflects the row as it stands right now — never shadowed by a separate "what the user did" value.
+A Comparison Row's current truth: `Exato` (matched, correct), `Divergente` (matched, but the RM text differs from the catalog entry), or `Não Encontrado` (no acceptable match). Always reflects the row as it stands now, and is never shadowed by a separate "what the user did" value.
 _Avoid_: state, match status.
 
 **Override**:
@@ -29,7 +29,7 @@ Provenance recording how a row reached `Exato` through user action, not a second
 _Avoid_: acceptedOverride, approval.
 
 **High-Confidence Divergence**:
-A Divergente row whose match confidence clears the threshold for structural certainty (formatting or hierarchical-code differences only, not textual guesswork) — eligible for batch approval in one action rather than row-by-row review.
+A Divergente row whose match confidence clears the threshold for structural certainty (formatting or hierarchical-code differences only, not textual guesswork). These rows can be approved in one batch action instead of row by row.
 _Avoid_: auto-accept, high score.
 
 **Profile**:
