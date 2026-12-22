@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { AlertTriangle, FileSpreadsheet, GitCompare, Star, UploadCloud, User, type LucideIcon } from "lucide-react";
+import { AlertTriangle, FileSpreadsheet, GitCompare, Star, User, type LucideIcon } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { FileButton } from "@/components/validator/file-button";
 import { useProfileComparison, type LoadedProfile } from "@/hooks/use-profile-comparison";
 import type { ProfileComparison } from "@/lib/profile-comparison";
 import { cn } from "@/lib/utils";
@@ -22,32 +23,21 @@ interface UploadSlotProps {
 
 function UploadSlot({ label, icon: Icon, profile, profileName, error, onFile }: UploadSlotProps) {
   return (
-    <div className="space-y-2">
+    <div className="space-y-1.5 min-w-0">
       <p className="text-xs font-semibold text-foreground flex items-center gap-1.5">
         <Icon className="w-3.5 h-3.5" />
         {label}
       </p>
-      <label className="flex flex-col items-center justify-center border-2 border-dashed border-border hover:border-foreground/30 rounded-xl p-6 h-40 cursor-pointer hover:bg-accent transition-colors text-center">
-        <UploadCloud className="w-8 h-8 text-muted-foreground" />
-        <span className="text-xs font-medium text-foreground mt-2">
-          {profile ? profile.fileName : "Relatório do perfil (.xlsx)"}
-        </span>
+      <div className="flex items-center gap-2 min-w-0">
+        <FileButton accept=".xlsx,.xls" onFile={onFile}>
+          {profile ? "Trocar relatório" : "Carregar relatório"}
+        </FileButton>
         {profile && (
-          <span className="text-[10px] text-muted-foreground">
+          <span className="text-xs text-muted-foreground truncate" title={profile.fileName}>
             {profileName} · {profile.rows.length} funcionalidades
           </span>
         )}
-        <input
-          type="file"
-          accept=".xlsx,.xls"
-          className="hidden"
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            e.target.value = "";
-            if (file) onFile(file);
-          }}
-        />
-      </label>
+      </div>
       {error && (
         <p className="flex items-center gap-1.5 text-xs text-destructive">
           <AlertTriangle className="w-3.5 h-3.5" />
@@ -73,39 +63,30 @@ export function ProfileComparatorTab() {
 
   return (
     <div className="space-y-4">
-      <Card>
-        <CardHeader>
-          <CardTitle>Comparador de Perfis</CardTitle>
-        </CardHeader>
-
-        <CardContent className="space-y-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <UploadSlot
-              label="Perfil espelho (referência)"
-              icon={Star}
-              profile={comparison.mirror.profile}
-              profileName={comparison.mirror.profileName}
-              error={comparison.mirror.error}
-              onFile={(f) => void comparison.loadMirror(f)}
-            />
-            <UploadSlot
-              label="Perfil solicitado"
-              icon={User}
-              profile={comparison.requested.profile}
-              profileName={comparison.requested.profileName}
-              error={comparison.requested.error}
-              onFile={(f) => void comparison.loadRequested(f)}
-            />
-          </div>
-
-          <div className="flex justify-center pt-2 border-t border-border">
-            <Button className="mt-4" disabled={!comparison.canCompare} onClick={comparison.compare}>
-              <GitCompare className="w-3.5 h-3.5" />
-              Comparar perfis
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+      <div className="flex flex-col sm:flex-row sm:items-end gap-4 rounded-xl border border-border bg-muted/40 p-4">
+        <div className="grid flex-1 grid-cols-1 sm:grid-cols-2 gap-4">
+          <UploadSlot
+            label="Perfil espelho (referência)"
+            icon={Star}
+            profile={comparison.mirror.profile}
+            profileName={comparison.mirror.profileName}
+            error={comparison.mirror.error}
+            onFile={(f) => void comparison.loadMirror(f)}
+          />
+          <UploadSlot
+            label="Perfil solicitado"
+            icon={User}
+            profile={comparison.requested.profile}
+            profileName={comparison.requested.profileName}
+            error={comparison.requested.error}
+            onFile={(f) => void comparison.loadRequested(f)}
+          />
+        </div>
+        <Button disabled={!comparison.canCompare} onClick={comparison.compare}>
+          <GitCompare className="w-3.5 h-3.5" />
+          Comparar perfis
+        </Button>
+      </div>
 
       {result && (
         <Card>

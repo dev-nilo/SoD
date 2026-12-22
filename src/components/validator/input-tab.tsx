@@ -1,10 +1,11 @@
 "use client";
 
-import { FileText, Trash2, UploadCloud } from "lucide-react";
+import { FileText, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
+import { FileButton } from "@/components/validator/file-button";
 
 interface InputTabProps {
   rawInputText: string;
@@ -31,22 +32,9 @@ export function InputTab({ rawInputText, onRawInputTextChange, onFileUpload }: I
               Limpar
             </Button>
           )}
-          <Button variant="secondary" asChild>
-            <label className="cursor-pointer">
-              <UploadCloud className="w-3.5 h-3.5" />
-              Carregar arquivo
-              <input
-                type="file"
-                accept=".xlsx,.xls,.csv,.txt,.tsv"
-                className="hidden"
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  e.target.value = "";
-                  if (file) onFileUpload(file);
-                }}
-              />
-            </label>
-          </Button>
+          <FileButton accept=".xlsx,.xls,.csv,.txt,.tsv" onFile={onFileUpload}>
+            Carregar arquivo
+          </FileButton>
         </div>
       </CardHeader>
 

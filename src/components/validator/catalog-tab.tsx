@@ -4,6 +4,7 @@ import { AlertTriangle, Database, FileSpreadsheet, Plus } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { FileButton } from "@/components/validator/file-button";
 import { Card } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { CatalogImportResult } from "@/hooks/use-var-catalog";
@@ -98,23 +99,9 @@ export function CatalogTab({
 
         {canEdit && (
           <div className="flex flex-wrap gap-2">
-            <Button variant="secondary" asChild disabled={importing}>
-              <label className="cursor-pointer">
-                <FileSpreadsheet className="w-3.5 h-3.5" />
-                {importing ? "Importando..." : "Importar planilha da Base VAR"}
-                <input
-                  type="file"
-                  accept=".xlsx,.xls"
-                  className="hidden"
-                  disabled={importing}
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    e.target.value = "";
-                    if (file) onImportFile(file);
-                  }}
-                />
-              </label>
-            </Button>
+            <FileButton accept=".xlsx,.xls" icon={FileSpreadsheet} disabled={importing} onFile={onImportFile}>
+              {importing ? "Importando..." : "Importar planilha da Base VAR"}
+            </FileButton>
             <Button variant="secondary" onClick={handleAdd}>
               <Plus className="w-3.5 h-3.5" />
               Adicionar nova ao dicionário

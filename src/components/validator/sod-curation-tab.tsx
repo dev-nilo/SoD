@@ -1,11 +1,12 @@
 "use client";
 
-import { AlertCircle, AlertTriangle, Check, Save, Search, ShieldAlert, UploadCloud } from "lucide-react";
+import { AlertCircle, AlertTriangle, Check, Save, Search } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { FileButton } from "@/components/validator/file-button";
 import { useSodCuration } from "@/hooks/use-sod-curation";
 import { cn } from "@/lib/utils";
 import type { LearnedLinksPlan, SodCurationFilter } from "@/lib/sod-curation";
@@ -36,34 +37,16 @@ export function SodCurationTab() {
 
   return (
     <div className="space-y-4">
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <ShieldAlert className="w-4 h-4 text-primary" />
-            Curadoria da matriz de riscos SoD
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
+      <div className="rounded-xl border border-border bg-muted/40 p-3.5">
           <div className="flex items-center gap-4 text-sm">
             <Badge variant="success">{curation.stats.mapped} mapeados</Badge>
             <Badge variant="warning">{curation.stats.pending} pendentes</Badge>
             <span className="text-muted-foreground text-xs">de {curation.stats.total} riscos</span>
-            <label className="ml-auto">
-              <span className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs font-medium cursor-pointer hover:bg-accent transition-colors">
-                <UploadCloud className="w-3.5 h-3.5" />
+            <div className="ml-auto">
+              <FileButton accept=".xlsx,.xls" onFile={(file) => void curation.previewLearn(file)}>
                 Aprender de relatório Vennx
-              </span>
-              <input
-                type="file"
-                accept=".xlsx,.xls"
-                className="hidden"
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  if (file) void curation.previewLearn(file);
-                  e.target.value = "";
-                }}
-              />
-            </label>
+              </FileButton>
+            </div>
           </div>
 
           {curation.learnMessage && (
@@ -91,8 +74,7 @@ export function SodCurationTab() {
               onCancel={curation.cancelLearn}
             />
           )}
-        </CardContent>
-      </Card>
+      </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
         <Card className="lg:col-span-2 overflow-hidden flex flex-col">
@@ -246,7 +228,7 @@ function LearnPreview({
   for (const link of plan.newLinks) byRisk.set(link.riskId, [...(byRisk.get(link.riskId) ?? []), link.activityName]);
 
   return (
-    <div className="mt-4 rounded-xl border border-border bg-muted/40 p-3 space-y-3 text-xs">
+    <div className="mt-3 rounded-xl border border-border bg-background p-3 space-y-3 text-xs">
       <p className="font-medium text-foreground">Prévia: {fileName}</p>
       <ul className="space-y-0.5 text-muted-foreground">
         <li>

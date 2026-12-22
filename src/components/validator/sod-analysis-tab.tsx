@@ -7,8 +7,6 @@ import {
   ClipboardCopy,
   FileSpreadsheet,
   FileWarning,
-  ShieldAlert,
-  UploadCloud,
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -18,10 +16,10 @@ import { Label } from "@/components/ui/label";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { FileButton } from "@/components/validator/file-button";
 import { useSodAnalysis } from "@/hooks/use-sod-analysis";
 import { isAddedStatus } from "@/lib/sod-analysis";
 import { SCENARIO_LABEL, type SodScenario } from "@/lib/sod-notes";
@@ -72,101 +70,83 @@ export function SodAnalysisTab() {
 
   return (
     <div className="space-y-4">
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <ShieldAlert className="w-4 h-4 text-primary" />
-            Analisar perfil
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <Label>Cenário</Label>
-              <div className="flex items-center gap-1 bg-muted p-1 rounded-lg border border-border w-fit">
-                {SCENARIOS.map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    onClick={() => analysis.setCenario(c)}
-                    className={cn(
-                      "px-3 py-1.5 rounded-md text-sm font-medium transition-colors",
-                      analysis.cenario === c
-                        ? "bg-background text-foreground border border-border shadow-sm"
-                        : "text-muted-foreground hover:text-foreground"
-                    )}
-                  >
-                    {SCENARIO_LABEL[c]}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="sod-ticket">Ticket</Label>
-              <Input
-                id="sod-ticket"
-                placeholder="Nº do chamado"
-                value={analysis.ticket}
-                onChange={(e) => analysis.setTicket(e.target.value)}
-              />
+      <div className="rounded-xl border border-border bg-muted/40 p-4 space-y-3">
+        <div className="flex flex-wrap items-end gap-4">
+          <div className="space-y-1.5">
+            <Label>Cenário</Label>
+            <div className="flex items-center gap-1 bg-background p-1 rounded-lg border border-border w-fit text-sm">
+              {SCENARIOS.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => analysis.setCenario(c)}
+                  className={cn(
+                    "px-3 py-1.5 rounded-md transition-colors",
+                    analysis.cenario === c
+                      ? "bg-secondary text-secondary-foreground font-medium"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  {SCENARIO_LABEL[c]}
+                </button>
+              ))}
             </div>
           </div>
-
-          <label className="flex flex-col items-center justify-center border-2 border-dashed border-border hover:border-foreground/30 rounded-xl p-6 cursor-pointer hover:bg-accent transition-colors text-center">
-            <UploadCloud className="w-8 h-8 text-muted-foreground" />
-            <span className="text-xs font-medium text-foreground mt-2">
-              {analysis.fileName
-                ? analysis.fileName
-                : "Relatório do perfil (.xlsx)"}
-            </span>
-            <input
-              type="file"
-              accept=".xlsx,.xls"
-              className="hidden"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file) analysis.loadFile(file);
-              }}
+          <div className="space-y-1.5 w-full sm:w-48">
+            <Label htmlFor="sod-ticket">Ticket</Label>
+            <Input
+              id="sod-ticket"
+              placeholder="Nº do chamado"
+              value={analysis.ticket}
+              onChange={(e) => analysis.setTicket(e.target.value)}
             />
-          </label>
-
-          {analysis.error && (
-            <p className="flex items-center gap-1.5 text-xs text-destructive">
-              <AlertTriangle className="w-3.5 h-3.5" />
-              {analysis.error}
-            </p>
-          )}
-
-          {analysis.profileRows.length > 0 && analysis.loadingReferenceData && (
-            <p className="text-xs text-muted-foreground">
-              Carregando...
-            </p>
-          )}
-
-          {analysis.profileRows.length > 0 &&
-            !analysis.loadingReferenceData && (
-              <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-                <span className="font-semibold text-foreground">
-                  {analysis.profileName}
-                </span>
-                {analysis.modulo && <span>{analysis.modulo}</span>}
-                <span>
-                  {analysis.profileRows.length} funcionalidades no relatório
-                </span>
-                <span>
-                  {analysis.addedCount}{" "}
-                  {analysis.addedCount === 1 ? "adicionada" : "adicionadas"}
-                </span>
-                {analysis.unmatchedCount > 0 && (
-                  <span className="flex items-center gap-1 text-warning">
-                    <FileWarning className="w-3.5 h-3.5" />
-                    {analysis.unmatchedCount} não reconhecidas no catálogo VAR
-                  </span>
-                )}
-              </div>
+          </div>
+          <div className="flex items-center gap-2 min-w-0">
+            <FileButton accept=".xlsx,.xls" onFile={(file) => analysis.loadFile(file)}>
+              {analysis.fileName ? "Trocar relatório" : "Carregar relatório"}
+            </FileButton>
+            {analysis.fileName && (
+              <span className="text-xs text-muted-foreground truncate">{analysis.fileName}</span>
             )}
-        </CardContent>
-      </Card>
+          </div>
+        </div>
+
+        {analysis.error && (
+          <p className="flex items-center gap-1.5 text-xs text-destructive">
+            <AlertTriangle className="w-3.5 h-3.5" />
+            {analysis.error}
+          </p>
+        )}
+
+        {analysis.profileRows.length > 0 && analysis.loadingReferenceData && (
+          <p className="text-xs text-muted-foreground">
+            Carregando...
+          </p>
+        )}
+
+        {analysis.profileRows.length > 0 &&
+          !analysis.loadingReferenceData && (
+            <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+              <span className="font-semibold text-foreground">
+                {analysis.profileName}
+              </span>
+              {analysis.modulo && <span>{analysis.modulo}</span>}
+              <span>
+                {analysis.profileRows.length} funcionalidades no relatório
+              </span>
+              <span>
+                {analysis.addedCount}{" "}
+                {analysis.addedCount === 1 ? "adicionada" : "adicionadas"}
+              </span>
+              {analysis.unmatchedCount > 0 && (
+                <span className="flex items-center gap-1 text-warning">
+                  <FileWarning className="w-3.5 h-3.5" />
+                  {analysis.unmatchedCount} não reconhecidas no catálogo VAR
+                </span>
+              )}
+            </div>
+          )}
+      </div>
 
       {analysis.profileRows.length > 0 && !analysis.loadingReferenceData && (
         <Card>

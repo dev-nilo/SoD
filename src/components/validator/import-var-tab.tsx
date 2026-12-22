@@ -58,10 +58,14 @@ export function ImportVarTab({
   return (
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-muted/40 p-4 rounded-xl border border-border">
-        <div>
-          <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
-            Importa VAR
-          </h3>
+        <div className="flex items-center gap-2">
+          <h3 className="text-sm font-semibold text-foreground">Importa VAR</h3>
+          {hasExported && (
+            <Badge variant="success">
+              <CheckCircle2 className="w-3 h-3" />
+              Validação concluída
+            </Badge>
+          )}
         </div>
 
         <div className="flex items-center gap-2">
@@ -82,6 +86,11 @@ export function ImportVarTab({
           <Button onClick={onExportImportaVar}>
             <Download className="w-3.5 h-3.5" />
             Baixar arquivo .xlsx
+          </Button>
+
+          <Button variant="ghost" onClick={onFinish}>
+            <RotateCcw className="w-3.5 h-3.5" />
+            Iniciar nova validação
           </Button>
         </div>
       </div>
@@ -112,24 +121,6 @@ export function ImportVarTab({
           </Table>
         </div>
       </Card>
-
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 rounded-xl border border-border bg-muted/40 p-3.5">
-        <p className="text-xs text-muted-foreground flex items-center gap-1.5">
-          {hasExported ? (
-            <>
-              <CheckCircle2 className="w-3.5 h-3.5 text-success" />
-              Validação concluída.
-            </>
-          ) : (
-            null
-          )}
-        </p>
-
-        <Button variant="secondary" onClick={onFinish}>
-          <RotateCcw className="w-3.5 h-3.5" />
-          Iniciar nova validação
-        </Button>
-      </div>
     </div>
   );
 }
