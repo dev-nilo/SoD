@@ -52,7 +52,7 @@ export async function POST(request: NextRequest) {
   await logActivity(
     guard.user.id,
     "curadoria-sod",
-    `Aprendeu ${inserted.length} ligação(ões) risco–atividade do relatório ${fileName} (riscos: ${riskIds.join(", ")})`
+    `Aprendeu ${inserted.length} ligação(ões) risco-atividade do relatório ${fileName} (riscos: ${riskIds.join(", ")})`
   );
   return NextResponse.json({ links: inserted });
 }

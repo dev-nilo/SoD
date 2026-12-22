@@ -85,7 +85,7 @@ export function ComparisonTab({
               title={`Aprova as ${highConfidenceCount} divergências de alta confiança (mesmo item do catálogo, só formatação ou código)`}
             >
               <CheckCheck className="w-3.5 h-3.5" />
-              Aceitar Alta Confiança ({highConfidenceCount})
+              Aceitar alta confiança ({highConfidenceCount})
             </Button>
           )}
 
@@ -181,7 +181,7 @@ export function ComparisonTab({
                           variant="outline"
                           size="icon"
                           onClick={() => onOpenManualSelect(row)}
-                          title="Buscar e Vincular Manualmente"
+                          title="Buscar e vincular manualmente"
                         >
                           <Search className="w-3.5 h-3.5" />
                         </Button>

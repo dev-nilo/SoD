@@ -84,7 +84,7 @@ export function ProfileComparatorTab() {
         <CardContent className="space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <UploadSlot
-              label="Perfil Espelho (Referência)"
+              label="Perfil espelho (referência)"
               icon={Star}
               profile={comparison.mirror.profile}
               profileName={comparison.mirror.profileName}
@@ -92,7 +92,7 @@ export function ProfileComparatorTab() {
               onFile={(f) => void comparison.loadMirror(f)}
             />
             <UploadSlot
-              label="Perfil Solicitado"
+              label="Perfil solicitado"
               icon={User}
               profile={comparison.requested.profile}
               profileName={comparison.requested.profileName}
@@ -104,7 +104,7 @@ export function ProfileComparatorTab() {
           <div className="flex justify-center pt-2 border-t border-border">
             <Button className="mt-4" disabled={!comparison.canCompare} onClick={comparison.compare}>
               <GitCompare className="w-3.5 h-3.5" />
-              Comparar Perfis
+              Comparar perfis
             </Button>
           </div>
         </CardContent>

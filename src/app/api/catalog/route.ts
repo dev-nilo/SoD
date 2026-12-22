@@ -62,7 +62,7 @@ export async function POST(request: NextRequest) {
       set: { code: sql`excluded.code`, name: sql`excluded.name`, moduleId: sql`excluded.module_id` },
     });
 
-  await logActivity(guard.user.id, "edicao-catalogo", `Salvou a funcionalidade ${id} — ${name}`);
+  await logActivity(guard.user.id, "edicao-catalogo", `Salvou a funcionalidade ${id} (${name})`);
 
   const saved: VarCatalogItem = { id, code, name, moduleId, moduleName };
   return NextResponse.json(saved, { status: 201 });

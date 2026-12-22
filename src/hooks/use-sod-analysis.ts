@@ -28,7 +28,7 @@ import type {
 } from "@/types";
 
 /**
- * Composition root for the "Analisar Perfil" screen: fetches the VAR
+ * Composition root for the "Analisar perfil" screen: fetches the VAR
  * catalog and the curated risk matrix, parses an uploaded profile report,
  * and wires the pure functions in src/lib/sod-analysis.ts. Callers should
  * only ever need this hook.

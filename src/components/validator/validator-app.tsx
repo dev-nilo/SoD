@@ -86,7 +86,7 @@ export function ValidatorApp() {
       validator.availableModules.find((m) => m.id === validator.selectedModule)?.name ?? "todos os módulos";
     reportActivity(
       "comparacao-validador",
-      `Comparou o perfil ${validator.profileCode || "(sem código)"} — ${countFunctionalityLines(text)} funcionalidades, ${moduleName}`,
+      `Comparou o perfil ${validator.profileCode || "(sem código)"}: ${countFunctionalityLines(text)} funcionalidades, ${moduleName}`,
     );
   };
 
@@ -168,7 +168,7 @@ export function ValidatorApp() {
               <div className="space-y-3">
                 <div>
                   <h2 className="text-sm font-semibold text-foreground">
-                    Configuração do Perfil
+                    Configuração do perfil
                   </h2>
                 </div>
 

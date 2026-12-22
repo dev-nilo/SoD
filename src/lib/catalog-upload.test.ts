@@ -54,7 +54,7 @@ describe("parseCatalogSheet", () => {
     expect(result.errors).toEqual([
       "Linha 3: ID da funcionalidade inválido.",
       "Linha 4: nome da funcionalidade vazio.",
-      "Linha 6: ID 6 repetido — mantida a primeira ocorrência.",
+      "Linha 6: ID 6 repetido; mantida a primeira ocorrência.",
     ]);
   });
 });

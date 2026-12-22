@@ -14,7 +14,7 @@ async function main() {
 
   const [existingAdmin] = await db.select({ id: users.id }).from(users).where(eq(users.role, "admin"));
   if (existingAdmin) {
-    console.log("Já existe um administrador — nada a fazer.");
+    console.log("Já existe um administrador; nada a fazer.");
     return;
   }
 

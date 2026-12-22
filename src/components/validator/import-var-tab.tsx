@@ -60,7 +60,7 @@ export function ImportVarTab({
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-muted/40 p-4 rounded-xl border border-border">
         <div>
           <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
-            Planilha de Carga do VAR
+            Planilha de carga do VAR
           </h3>
         </div>
 
@@ -69,7 +69,7 @@ export function ImportVarTab({
             {copied ? (
               <>
                 <Check className="w-3.5 h-3.5 text-success" />
-                Copiado com Sucesso!
+                Copiado
               </>
             ) : (
               <>
@@ -81,7 +81,7 @@ export function ImportVarTab({
 
           <Button onClick={onExportImportaVar}>
             <Download className="w-3.5 h-3.5" />
-            Baixar Arquivo .XLSX
+            Baixar arquivo .xlsx
           </Button>
         </div>
       </div>
@@ -127,7 +127,7 @@ export function ImportVarTab({
 
         <Button variant="secondary" onClick={onFinish}>
           <RotateCcw className="w-3.5 h-3.5" />
-          Iniciar Nova Validação
+          Iniciar nova validação
         </Button>
       </div>
     </div>

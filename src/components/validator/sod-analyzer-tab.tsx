@@ -18,8 +18,8 @@ export function SodAnalyzerTab() {
   return (
     <Tabs value={tab} onValueChange={(v) => setTab(v as SodTab)}>
       <TabsList>
-        <TabsTrigger value="analisar">Analisar Perfil</TabsTrigger>
-        {canCurate && <TabsTrigger value="curadoria">Curadoria da Matriz</TabsTrigger>}
+        <TabsTrigger value="analisar">Analisar perfil</TabsTrigger>
+        {canCurate && <TabsTrigger value="curadoria">Curadoria da matriz</TabsTrigger>}
       </TabsList>
 
       <TabsContent value="analisar">

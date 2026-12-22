@@ -40,7 +40,7 @@ export function ManualSelectDialog({ row, varCatalog, onOpenChange, onSelect }: 
     <Dialog open={row !== null} onOpenChange={handleOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Vincular Funcionalidade Manualmente</DialogTitle>
+          <DialogTitle>Vincular funcionalidade manualmente</DialogTitle>
           <DialogDescription>Original: {row?.rawInput}</DialogDescription>
         </DialogHeader>
 

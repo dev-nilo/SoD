@@ -83,7 +83,7 @@ export function parseCatalogSheet(rows: unknown[][]): ParsedCatalogSheet {
       continue;
     }
     if (seen.has(id)) {
-      errors.push(`Linha ${line}: ID ${id} repetido — mantida a primeira ocorrência.`);
+      errors.push(`Linha ${line}: ID ${id} repetido; mantida a primeira ocorrência.`);
       continue;
     }
     seen.add(id);

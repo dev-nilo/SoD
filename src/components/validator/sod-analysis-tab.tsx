@@ -76,7 +76,7 @@ export function SodAnalysisTab() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <ShieldAlert className="w-4 h-4 text-primary" />
-            Analisar Perfil
+            Analisar perfil
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -175,7 +175,7 @@ export function SodAnalysisTab() {
         <Card>
           <CardHeader className="flex-row items-center justify-between gap-3 space-y-0">
             <div className="space-y-1">
-              <CardTitle>Riscos Encontrados</CardTitle>
+              <CardTitle>Riscos encontrados</CardTitle>
               <p className="text-xs text-muted-foreground">
                 {isPartial
                   ? `Riscos: matriz de reserva (${analysis.curatedRiskCount} de ${analysis.risks.length} riscos curados)`

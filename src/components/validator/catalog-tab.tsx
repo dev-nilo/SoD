@@ -36,7 +36,7 @@ function ImportSummary({ result }: { result: CatalogImportResult }) {
       {result.missing.length > 0 && (
         <details>
           <summary className="cursor-pointer text-muted-foreground">
-            Estão no dicionário mas não vieram na planilha (mantidas — remova manualmente se for o caso)
+            Estão no dicionário mas não vieram na planilha. Foram mantidas; remova manualmente se for o caso.
           </summary>
           <ul className="mt-1.5 max-h-40 overflow-y-auto font-mono space-y-0.5">
             {result.missing.map((m) => (
@@ -118,7 +118,7 @@ export function CatalogTab({
             </Button>
             <Button variant="secondary" onClick={handleAdd}>
               <Plus className="w-3.5 h-3.5" />
-              Adicionar Nova ao Dicionário
+              Adicionar nova ao dicionário
             </Button>
           </div>
         )}

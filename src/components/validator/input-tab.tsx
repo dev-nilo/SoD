@@ -20,7 +20,7 @@ export function InputTab({ rawInputText, onRawInputTextChange, onFileUpload }: I
         <CardHeader className="flex-row items-center justify-between gap-3 space-y-0">
           <CardTitle className="flex items-center gap-2">
             <FileText className="w-4 h-4 text-primary" />
-            Lista de Funcionalidades do RM (1 por linha)
+            Lista de funcionalidades do RM (1 por linha)
           </CardTitle>
 
           <div className="flex items-center gap-3 shrink-0">
@@ -53,12 +53,12 @@ export function InputTab({ rawInputText, onRawInputTextChange, onFileUpload }: I
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <UploadCloud className="w-4 h-4 text-primary" />
-              Carregar de Arquivo (.xlsx / .csv / .txt)
+              Carregar de arquivo (.xlsx / .csv / .txt)
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             <p className="text-xs text-muted-foreground leading-relaxed">
-              Importe diretamente a lista de funcionalidades exportada do RM ou planilha de perfil.
+              Importe a lista de funcionalidades exportada do RM ou uma planilha de perfil.
             </p>
 
             <label className="flex flex-col items-center justify-center border-2 border-dashed border-border hover:border-foreground/30 rounded-xl p-6 cursor-pointer hover:bg-accent transition-colors text-center group">
@@ -82,7 +82,7 @@ export function InputTab({ rawInputText, onRawInputTextChange, onFileUpload }: I
           <CardContent className="space-y-2.5 text-xs text-muted-foreground pt-4">
             <h5 className="font-semibold text-foreground flex items-center gap-1.5">
               <HelpCircle className="w-3.5 h-3.5" />
-              Instruções &amp; Dicas do Processo
+              Instruções &amp; dicas do processo
             </h5>
             <ul className="space-y-1.5 list-disc list-inside text-[11px] leading-relaxed">
               <li>
@@ -91,7 +91,7 @@ export function InputTab({ rawInputText, onRawInputTextChange, onFileUpload }: I
               </li>
               <li>
                 Quebras de linha internas (ex: <code className="text-foreground">Clientes \nFornecedores</code>) são
-                normalizadas de forma transparente.
+                normalizadas automaticamente.
               </li>
               <li>Funcionalidades não cadastradas são destacadas em vermelho para intervenção manual.</li>
             </ul>

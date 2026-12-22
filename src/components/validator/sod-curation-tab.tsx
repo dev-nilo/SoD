@@ -40,7 +40,7 @@ export function SodCurationTab() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <ShieldAlert className="w-4 h-4 text-primary" />
-            Curadoria da Matriz de Riscos SoD
+            Curadoria da matriz de riscos SoD
           </CardTitle>
           <CardDescription>
             Para cada risco, selecione as atividades do sistema que, combinadas, o configuram. A aba &quot;Analisar
@@ -226,7 +226,7 @@ export function SodCurationTab() {
 
                 <Button onClick={curation.saveMapping} disabled={curation.saving} className="self-end">
                   <Save className="w-3.5 h-3.5" />
-                  {curation.saving ? "Salvando..." : "Salvar Mapeamento"}
+                  {curation.saving ? "Salvando..." : "Salvar mapeamento"}
                 </Button>
               </CardContent>
             </>
