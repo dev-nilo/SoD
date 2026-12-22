@@ -3,8 +3,10 @@
 import { useEffect, useMemo, useState } from "react";
 
 import { loadResource } from "@/lib/async-resource";
+import { readWorkbookRows } from "@/lib/file-import";
+import { extractRiskSection, RISK_SECTION_TITLE } from "@/lib/profile-report-import";
 import * as SodCuration from "@/lib/sod-curation";
-import type { SodCurationFilter } from "@/lib/sod-curation";
+import type { LearnedLinksPlan, SodCurationFilter } from "@/lib/sod-curation";
 import type { SodActivity, SodRisk, SodRiskMappings } from "@/types";
 
 /**
@@ -96,7 +98,66 @@ export function useSodCuration() {
     }
   };
 
+  // Aprender ligações de um relatório Vennx: prévia primeiro, gravação só depois de confirmar.
+  const [learnPreview, setLearnPreview] = useState<{ fileName: string; plan: LearnedLinksPlan } | null>(null);
+  const [learnMessage, setLearnMessage] = useState<{ kind: "error" | "success"; text: string } | null>(null);
+  const [learning, setLearning] = useState(false);
+
+  const previewLearn = async (file: File) => {
+    setLearnMessage(null);
+    setLearnPreview(null);
+    try {
+      const section = extractRiskSection(await readWorkbookRows(file));
+      if (section === null) {
+        throw new Error(`O arquivo não tem a seção "${RISK_SECTION_TITLE}".`);
+      }
+      setLearnPreview({ fileName: file.name, plan: SodCuration.planLearnedLinks(section, risks, activities, mappings) });
+    } catch (err) {
+      setLearnMessage({ kind: "error", text: err instanceof Error ? err.message : "Falha ao ler o relatório." });
+    }
+  };
+
+  const cancelLearn = () => setLearnPreview(null);
+
+  const confirmLearn = async () => {
+    if (!learnPreview || learnPreview.plan.newLinks.length === 0) return;
+    setLearning(true);
+    try {
+      const res = await fetch("/api/sod-risks/learn", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fileName: learnPreview.fileName,
+          links: learnPreview.plan.newLinks.map(({ riskId, activityId }) => ({ riskId, activityId })),
+        }),
+      });
+      const data = (await res.json()) as { links?: { riskId: string; activityId: number }[]; error?: string };
+      if (!res.ok || !data.links) throw new Error(data.error ?? "Falha ao gravar as ligações.");
+      const added = data.links;
+      setMappings((prev) => {
+        const next = { ...prev };
+        for (const { riskId, activityId } of added) {
+          const current = next[riskId] ?? [];
+          if (!current.includes(activityId)) next[riskId] = [...current, activityId];
+        }
+        return next;
+      });
+      setLearnPreview(null);
+      setLearnMessage({ kind: "success", text: `${added.length} ligação(ões) gravada(s) na matriz.` });
+    } catch (err) {
+      setLearnMessage({ kind: "error", text: err instanceof Error ? err.message : "Falha ao gravar as ligações." });
+    } finally {
+      setLearning(false);
+    }
+  };
+
   return {
+    learnPreview,
+    learnMessage,
+    learning,
+    previewLearn,
+    cancelLearn,
+    confirmLearn,
     loading,
     error,
     risks,

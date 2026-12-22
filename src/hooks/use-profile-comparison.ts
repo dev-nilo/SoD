@@ -26,7 +26,7 @@ function useProfileSlot() {
   const load = async (file: File) => {
     setError(null);
     try {
-      const rows = await parseProfileReport(file);
+      const { rows } = await parseProfileReport(file);
       if (rows.length === 0) throw new Error("Nenhuma funcionalidade encontrada no relatório.");
       setProfile({ fileName: file.name, rows });
     } catch (err) {

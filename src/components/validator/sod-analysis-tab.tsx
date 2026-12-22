@@ -48,6 +48,7 @@ export function SodAnalysisTab() {
   const analysis = useSodAnalysis();
   const [copied, setCopied] = useState<NoteKind | null>(null);
   const [showAllAdded, setShowAllAdded] = useState(false);
+  const isPartial = analysis.riskSource === "matriz";
   const visibleAdded = showAllAdded
     ? analysis.addedFunctionalities
     : analysis.addedFunctionalities.slice(0, ADDED_PREVIEW_LIMIT);
@@ -119,7 +120,7 @@ export function SodAnalysisTab() {
                 : "Clique ou arraste o relatório do perfil (.xlsx)"}
             </span>
             <span className="text-[10px] text-muted-foreground">
-              Colunas esperadas: Perfil, Sistema, Funcionalidade, Status
+              Colunas esperadas: Perfil, Sistema, Funcionalidade, Status, e a seção &quot;Riscos SoD para perfil&quot; do Vennx
             </span>
             <input
               type="file"
@@ -165,10 +166,6 @@ export function SodAnalysisTab() {
                     {analysis.unmatchedCount} não reconhecidas no catálogo VAR
                   </span>
                 )}
-                <span>
-                  {analysis.curatedRiskCount} de {analysis.risks.length} riscos
-                  têm matriz curada
-                </span>
               </div>
             )}
         </CardContent>
@@ -177,8 +174,17 @@ export function SodAnalysisTab() {
       {analysis.profileRows.length > 0 && !analysis.loadingReferenceData && (
         <Card>
           <CardHeader className="flex-row items-center justify-between gap-3 space-y-0">
-            <div>
+            <div className="space-y-1">
               <CardTitle>Riscos Encontrados</CardTitle>
+              <p className="text-xs text-muted-foreground">
+                {isPartial
+                  ? `Riscos: matriz de reserva (${analysis.curatedRiskCount} de ${analysis.risks.length} riscos curados)`
+                  : `Riscos: relatório Vennx (${analysis.reportRiskCount} ${
+                      analysis.reportRiskCount === 1 ? "risco" : "riscos"
+                    }, ${analysis.allTriggeredRisksCount} ${
+                      analysis.allTriggeredRisksCount === 1 ? "combinação" : "combinações"
+                    })`}
+              </p>
             </div>
             {analysis.cenario === "manutencao" && (
               <label className="flex items-center gap-2 text-xs text-muted-foreground shrink-0">
@@ -193,6 +199,17 @@ export function SodAnalysisTab() {
           </CardHeader>
 
           <CardContent className="space-y-3">
+            {isPartial && (
+              <div className="flex gap-2 rounded-xl border border-warning/40 bg-warning/10 p-3 text-xs text-foreground">
+                <AlertTriangle className="w-4 h-4 text-warning shrink-0" />
+                <p>
+                  Resultado parcial. O relatório não traz a seção &quot;Riscos SoD para perfil&quot;, então a análise
+                  usou a matriz curada, que cobre {analysis.curatedRiskCount} de {analysis.risks.length} riscos. Um
+                  risco não curado não aparece aqui mesmo que o perfil o tenha.
+                </p>
+              </div>
+            )}
+
             {analysis.cenario === "manutencao" && (
               <div className="rounded-xl border border-border bg-muted/40 p-3 space-y-2">
                 <p className="text-xs font-medium text-foreground">
@@ -205,14 +222,25 @@ export function SodAnalysisTab() {
                 ) : (
                   <ul className="space-y-1">
                     {visibleAdded.map((f, i) => (
-                      <li key={`${f.name}-${i}`} className="flex flex-wrap items-center gap-2 text-xs">
-                        <span className="font-mono text-foreground">{f.name}</span>
-                        {f.inRisk && <Badge variant="destructive">em risco</Badge>}
-                        {!f.recognized && (
-                          <Badge variant="warning">
-                            <FileWarning className="w-3 h-3" />
-                            não reconhecida no VAR
-                          </Badge>
+                      <li key={`${f.name}-${i}`} className="space-y-0.5 text-xs">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-mono text-foreground">{f.name}</span>
+                          {f.inRisk && <Badge variant="destructive">em risco</Badge>}
+                          {isPartial && !f.recognized && (
+                            <Badge variant="warning">
+                              <FileWarning className="w-3 h-3" />
+                              não reconhecida no VAR: a matriz não consegue avaliá-la
+                            </Badge>
+                          )}
+                        </div>
+                        {isPartial && !f.inRisk && f.recognized && (
+                          <p className="pl-3 text-muted-foreground">
+                            {f.activities.length === 0
+                              ? "Não pertence a nenhuma atividade do sistema."
+                              : f.activities
+                                  .map((a) => `${a.name} · ${a.curated ? "atividade curada" : "nenhum risco curado usa esta atividade"}`)
+                                  .join(" / ")}
+                          </p>
                         )}
                       </li>
                     ))}
@@ -243,8 +271,10 @@ export function SodAnalysisTab() {
             {analysis.triggeredRisks.length === 0 ? (
               <p className="py-8 text-center text-sm text-muted-foreground">
                 {analysis.allTriggeredRisksCount === 0
-                  ? "Nenhum risco mapeado foi encontrado neste perfil."
-                  : "Nenhum dos riscos encontrados envolve uma funcionalidade adicionada — desmarque o filtro para ver todos."}
+                  ? isPartial
+                    ? `Nenhum dos ${analysis.curatedRiskCount} riscos curados foi encontrado neste perfil.`
+                    : "O relatório Vennx não aponta nenhum risco para este perfil."
+                  : "Nenhum dos riscos encontrados envolve uma funcionalidade adicionada. Desmarque o filtro para ver todos."}
               </p>
             ) : (
               analysis.triggeredRisks.map((t, idx) => (
@@ -273,10 +303,10 @@ export function SodAnalysisTab() {
                         className="rounded-lg bg-muted/40 border border-border p-2 text-xs space-y-0.5"
                       >
                         <p className="font-medium text-foreground">
-                          {m.activity.name}
+                          {m.activityName}
                         </p>
                         <p className="text-muted-foreground font-mono">
-                          {m.functionality.name}
+                          {m.functionalityName}
                         </p>
                         {isAddedStatus(m.status) && (
                           <Badge variant="destructive">

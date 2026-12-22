@@ -67,17 +67,43 @@ export interface ProfileFunctionalityRow {
 /** A profile functionality row once matched against the VAR catalog. */
 export interface MatchedProfileFunctionality {
   item: VarCatalogItem;
+  /** The line as the report spells it, which may differ from the catalog's name. */
+  name: string;
   status: string;
 }
 
+/**
+ * One row of a Vennx report's own "Riscos SoD para perfil" section: a risk
+ * the report found, with the one (critical risk) or two (SoD pair)
+ * activity/functionality sides that trigger it in this profile.
+ */
+export interface ReportRiskRow {
+  riskId: string;
+  description: string;
+  /** As the report writes it, e.g. "Média". */
+  criticality: string;
+  module: string;
+  sides: { activity: string; functionality: string }[];
+}
+
+/** Where a SoD analysis took its risks from. */
+export type SodRiskSource = "relatorio" | "matriz";
+
 export interface TriggeredRiskMatch {
-  activity: SodActivity;
-  functionality: VarCatalogItem;
+  activityName: string;
+  /** The functionality as the profile report spells it. */
+  functionalityName: string;
   status: string;
 }
 
 /** One concrete combination of profile functionalities that satisfies every activity a risk requires. */
 export interface TriggeredRisk {
-  risk: SodRisk;
+  risk: {
+    id: string;
+    kind: SodRiskKind;
+    description: string;
+    /** A label such as "Média", not the matrix's numeric level. */
+    criticality: string;
+  };
   matches: TriggeredRiskMatch[];
 }

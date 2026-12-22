@@ -1,18 +1,17 @@
 import { describe, expect, it } from "vitest";
 
 import { buildSodWorkbookSheets, sodExportFileName } from "./sod-export";
-import type { ProfileFunctionalityRow, TriggeredRisk, VarCatalogItem } from "@/types";
+import type { ProfileFunctionalityRow, TriggeredRisk } from "@/types";
 
-const fn = (id: number, name: string): VarCatalogItem => ({ id, code: "", name, moduleId: 2, moduleName: "TOTVS Gestão Financeira" });
-const pagar = fn(1, "[01] Contas a Pagar");
-const baixar = fn(2, "[02] Baixa de Títulos");
+const pagar = "[01] Contas a Pagar";
+const baixar = "[02] Baixa de Títulos";
 
 const triggered: TriggeredRisk[] = [
   {
-    risk: { id: "SOD_001", kind: "funcao", description: "Pagar e baixar", criticality: 3 },
+    risk: { id: "SOD_001", kind: "funcao", description: "Pagar e baixar", criticality: "Média" },
     matches: [
-      { activity: { id: 1, name: "Pagar", functionalityIds: [1] }, functionality: pagar, status: "Adicionado" },
-      { activity: { id: 2, name: "Baixar", functionalityIds: [2] }, functionality: baixar, status: "Mantido" },
+      { activityName: "Pagar", functionalityName: pagar, status: "Adicionado" },
+      { activityName: "Baixar", functionalityName: baixar, status: "Mantido" },
     ],
   },
 ];
@@ -28,6 +27,7 @@ describe("buildSodWorkbookSheets", () => {
     perfil: "FIN",
     modulo: "TOTVS Gestão Financeira",
     cenario: "manutencao",
+    riskSource: "Relatório Vennx",
     ticket: "",
     analyst: "Maria Silva",
     profileRows,
@@ -43,6 +43,7 @@ describe("buildSodWorkbookSheets", () => {
       ["Perfil", "FIN"],
       ["Módulo", "TOTVS Gestão Financeira"],
       ["Cenário", "Manutenção"],
+      ["Fonte dos riscos", "Relatório Vennx"],
       ["Ticket", "—"],
       ["Data", "21/10/2026"],
       ["Analista", "Maria Silva"],
@@ -54,8 +55,8 @@ describe("buildSodWorkbookSheets", () => {
   it("writes one risk row per functionality in each triggered combination, naming what it conflicts with", () => {
     expect(sheets[1].rows).toEqual([
       ["Funcionalidade", "Status no perfil", "ID Risco", "Tipo", "Descrição Risco", "Criticidade", "Conflito Com"],
-      ["[01] Contas a Pagar", "Adicionado", "SOD_001", "SoD", "Pagar e baixar", 3, "[02] Baixa de Títulos"],
-      ["[02] Baixa de Títulos", "Mantido", "SOD_001", "SoD", "Pagar e baixar", 3, "[01] Contas a Pagar"],
+      ["[01] Contas a Pagar", "Adicionado", "SOD_001", "SoD", "Pagar e baixar", "Média", "[02] Baixa de Títulos"],
+      ["[02] Baixa de Títulos", "Mantido", "SOD_001", "SoD", "Pagar e baixar", "Média", "[01] Contas a Pagar"],
     ]);
   });
 

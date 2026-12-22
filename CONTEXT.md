@@ -39,3 +39,20 @@ _Avoid_: role, permission set.
 **Importa VAR**:
 The load-sheet output (id, perfil, funcionalidade id, funcionalidade) built from a profile's matched Comparison Rows, ready to import into VAR.
 _Avoid_: export, analysis sheet.
+
+## Análise SoD
+
+**Profile Report**:
+A Vennx Access "Análise de Risco Perfil" export: the profile's functionality table (Perfil / Sistema / Funcionalidade / Status), usually followed by the Report Risk Section.
+_Avoid_: PDF, profile file.
+
+**Report Risk Section**:
+The "Riscos SoD para perfil" part of a Profile Report: every risk Vennx found for the profile, one row per triggering combination, naming each side's activity and functionality. When present it *is* the analysis result, the same way Barril Dobrado uses it. Present but empty means Vennx found no risk; that is an answer, not a gap.
+_Avoid_: risk sheet, matriz de referência.
+
+**Curated Matrix**:
+The hand-kept list of which activities, combined, configure each risk (`sod_risk_activities`). Only the fallback for a Profile Report with no Report Risk Section, and that result is shown as partial because most risks aren't curated. It grows by an admin editing a risk, or by "aprender ligações" from a Report Risk Section, which previews the changes and only ever adds.
+_Avoid_: the matrix as the source of truth.
+
+**Risk Source**:
+Where an analysis took its risks from: `relatorio` (the Report Risk Section) or `matriz` (the Curated Matrix). Always shown on screen and in the exported workbook.

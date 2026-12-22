@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  planLearnedLinks,
   selectFilteredRisks,
   selectImpliedFunctionalityIds,
   selectStats,
   toggleActivity,
 } from "@/lib/sod-curation";
-import type { SodActivity, SodRisk } from "@/types";
+import type { ReportRiskRow, SodActivity, SodRisk } from "@/types";
 
 const risks: SodRisk[] = [
   { id: "SOD_001", kind: "funcao", description: "Alterar cadastro e aprovar baixa", criticality: 2 },
@@ -65,5 +66,43 @@ describe("selectImpliedFunctionalityIds", () => {
 
   it("is empty for no activities selected", () => {
     expect(selectImpliedFunctionalityIds([], activities)).toEqual([]);
+  });
+});
+
+describe("planLearnedLinks", () => {
+  const row = (riskId: string, ...activityNames: string[]): ReportRiskRow => ({
+    riskId,
+    description: "",
+    criticality: "Média",
+    module: "",
+    sides: activityNames.map((activity) => ({ activity, functionality: `[x] ${activity}` })),
+  });
+
+  it("splits the links a report proves into new and already curated, once each", () => {
+    const section = [
+      row("SOD_001", "Manter cadastro", "Aprovar baixa"),
+      row("SOD_001", "Manter cadastro", "Aprovar baixa"),
+      row("SAT_001", "Aprovar baixa"),
+    ];
+    const plan = planLearnedLinks(section, risks, activities, { SOD_001: [1] });
+    expect(plan.existingLinks).toEqual([{ riskId: "SOD_001", activityId: 1, activityName: "Manter cadastro" }]);
+    expect(plan.newLinks).toEqual([
+      { riskId: "SOD_001", activityId: 2, activityName: "Aprovar baixa" },
+      { riskId: "SAT_001", activityId: 2, activityName: "Aprovar baixa" },
+    ]);
+    expect(plan.unknownRisks).toEqual([]);
+    expect(plan.unknownActivities).toEqual([]);
+  });
+
+  it("lists risks and activities the reference exports don't have instead of linking them", () => {
+    const plan = planLearnedLinks(
+      [row("SOD_999", "Manter cadastro"), row("SOD_002", "Atividade inexistente")],
+      risks,
+      activities,
+      {}
+    );
+    expect(plan.newLinks).toEqual([]);
+    expect(plan.unknownRisks).toEqual(["SOD_999"]);
+    expect(plan.unknownActivities).toEqual(["Atividade inexistente"]);
   });
 });

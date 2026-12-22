@@ -52,7 +52,9 @@ export const sodActivityFunctionalities = pgTable(
 
 /**
  * A curadoria em si: quais atividades, combinadas, configuram cada risco.
- * Tabela vazia até alguém com conhecimento de negócio mapear os riscos.
+ * Só é usada como reserva, quando o relatório enviado não traz a seção
+ * "Riscos SoD para perfil" do Vennx. Cresce pela edição de um admin ou por
+ * "aprender ligações" de um relatório, que só acrescenta.
  */
 export const sodRiskActivities = pgTable(
   "sod_risk_activities",

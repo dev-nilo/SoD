@@ -12,6 +12,8 @@ export interface SodExportInput {
   perfil: string;
   modulo: string;
   cenario: SodScenario;
+  /** Where the risks came from, already worded for the reader, e.g. "Relatório Vennx". */
+  riskSource: string;
   ticket: string;
   analyst: string;
   profileRows: ProfileFunctionalityRow[];
@@ -30,6 +32,7 @@ export function buildSodWorkbookSheets(input: SodExportInput): SheetData[] {
       ["Perfil", input.perfil],
       ["Módulo", input.modulo || "—"],
       ["Cenário", SCENARIO_LABEL[input.cenario]],
+      ["Fonte dos riscos", input.riskSource],
       ["Ticket", input.ticket.trim() ? `#${input.ticket.trim()}` : "—"],
       ["Data", input.date],
       ["Analista", input.analyst],
@@ -44,7 +47,7 @@ export function buildSodWorkbookSheets(input: SodExportInput): SheetData[] {
       ["Funcionalidade", "Status no perfil", "ID Risco", "Tipo", "Descrição Risco", "Criticidade", "Conflito Com"],
       ...input.triggeredRisks.flatMap((t) =>
         t.matches.map((m) => [
-          m.functionality.name,
+          m.functionalityName,
           m.status,
           t.risk.id,
           KIND_LABEL[t.risk.kind] ?? t.risk.kind,
@@ -52,7 +55,7 @@ export function buildSodWorkbookSheets(input: SodExportInput): SheetData[] {
           t.risk.criticality,
           t.matches
             .filter((other) => other !== m)
-            .map((other) => other.functionality.name)
+            .map((other) => other.functionalityName)
             .join(" + "),
         ])
       ),

@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle, Check, Save, Search, ShieldAlert } from "lucide-react";
+import { AlertCircle, AlertTriangle, Check, Save, Search, ShieldAlert, UploadCloud } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { useSodCuration } from "@/hooks/use-sod-curation";
 import { cn } from "@/lib/utils";
-import type { SodCurationFilter } from "@/lib/sod-curation";
+import type { LearnedLinksPlan, SodCurationFilter } from "@/lib/sod-curation";
 
 const FILTERS: { value: SodCurationFilter; label: string }[] = [
   { value: "ALL", label: "Todos" },
@@ -43,8 +43,9 @@ export function SodCurationTab() {
             Curadoria da Matriz de Riscos SoD
           </CardTitle>
           <CardDescription>
-            Para cada risco, selecione as atividades do sistema que, combinadas, o configuram. Só riscos mapeados
-            aqui entram na análise da aba &quot;Analisar Perfil&quot;.
+            Para cada risco, selecione as atividades do sistema que, combinadas, o configuram. A aba &quot;Analisar
+            Perfil&quot; usa os riscos do próprio relatório Vennx; esta matriz só entra quando o relatório não traz a
+            seção &quot;Riscos SoD para perfil&quot;.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -52,7 +53,49 @@ export function SodCurationTab() {
             <Badge variant="success">{curation.stats.mapped} mapeados</Badge>
             <Badge variant="warning">{curation.stats.pending} pendentes</Badge>
             <span className="text-muted-foreground text-xs">de {curation.stats.total} riscos</span>
+            <label className="ml-auto">
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs font-medium cursor-pointer hover:bg-accent transition-colors">
+                <UploadCloud className="w-3.5 h-3.5" />
+                Aprender ligações de um relatório Vennx
+              </span>
+              <input
+                type="file"
+                accept=".xlsx,.xls"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) void curation.previewLearn(file);
+                  e.target.value = "";
+                }}
+              />
+            </label>
           </div>
+
+          {curation.learnMessage && (
+            <p
+              className={cn(
+                "flex items-center gap-1.5 text-xs mt-3",
+                curation.learnMessage.kind === "error" ? "text-destructive" : "text-success"
+              )}
+            >
+              {curation.learnMessage.kind === "error" ? (
+                <AlertTriangle className="w-3.5 h-3.5" />
+              ) : (
+                <Check className="w-3.5 h-3.5" />
+              )}
+              {curation.learnMessage.text}
+            </p>
+          )}
+
+          {curation.learnPreview && (
+            <LearnPreview
+              fileName={curation.learnPreview.fileName}
+              plan={curation.learnPreview.plan}
+              learning={curation.learning}
+              onConfirm={() => void curation.confirmLearn()}
+              onCancel={curation.cancelLearn}
+            />
+          )}
         </CardContent>
       </Card>
 
@@ -189,6 +232,61 @@ export function SodCurationTab() {
             </>
           )}
         </Card>
+      </div>
+    </div>
+  );
+}
+
+function LearnPreview({
+  fileName,
+  plan,
+  learning,
+  onConfirm,
+  onCancel,
+}: {
+  fileName: string;
+  plan: LearnedLinksPlan;
+  learning: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  const byRisk = new Map<string, string[]>();
+  for (const link of plan.newLinks) byRisk.set(link.riskId, [...(byRisk.get(link.riskId) ?? []), link.activityName]);
+
+  return (
+    <div className="mt-4 rounded-xl border border-border bg-muted/40 p-3 space-y-3 text-xs">
+      <p className="font-medium text-foreground">Prévia do que {fileName} ensina à matriz</p>
+      <ul className="space-y-0.5 text-muted-foreground">
+        <li>
+          {plan.newLinks.length} ligação(ões) nova(s) em {byRisk.size} risco(s)
+        </li>
+        <li>{plan.existingLinks.length} já estão na matriz</li>
+        {plan.unknownRisks.length > 0 && (
+          <li className="text-warning">Riscos fora do catálogo, ignorados: {plan.unknownRisks.join(", ")}</li>
+        )}
+        {plan.unknownActivities.length > 0 && (
+          <li className="text-warning">Atividades fora do catálogo, ignoradas: {plan.unknownActivities.join(", ")}</li>
+        )}
+      </ul>
+      {byRisk.size > 0 && (
+        <ul className="space-y-1 max-h-48 overflow-y-auto">
+          {[...byRisk].map(([riskId, names]) => (
+            <li key={riskId}>
+              <span className="font-mono font-semibold text-foreground">{riskId}</span>
+              <span className="text-muted-foreground"> ← {names.join(" + ")}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="text-muted-foreground">Nada é removido: ligações que o relatório não cita continuam como estão.</p>
+      <div className="flex gap-2">
+        <Button size="sm" onClick={onConfirm} disabled={learning || plan.newLinks.length === 0}>
+          <Save className="w-3.5 h-3.5" />
+          {learning ? "Gravando..." : `Gravar ${plan.newLinks.length} ligação(ões)`}
+        </Button>
+        <Button size="sm" variant="secondary" onClick={onCancel} disabled={learning}>
+          Cancelar
+        </Button>
       </div>
     </div>
   );

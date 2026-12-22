@@ -1,36 +1,35 @@
 import { describe, expect, it } from "vitest";
 
 import { buildChamadoNote, buildEmailNote, groupRisksByFunctionality, NO_CONFLICT_NOTE } from "./sod-notes";
-import type { SodActivity, TriggeredRisk, VarCatalogItem } from "@/types";
+import type { TriggeredRisk } from "@/types";
 
-const fn = (id: number, name: string): VarCatalogItem => ({ id, code: "", name, moduleId: 2, moduleName: "TOTVS Gestão Financeira" });
-const act = (id: number): SodActivity => ({ id, name: `Atividade ${id}`, functionalityIds: [] });
+const act = (id: number) => `Atividade ${id}`;
 
-const pagar = fn(1, "[01] Contas a Pagar");
-const baixar = fn(2, "[02] Baixa de Títulos");
-const fornecedor = fn(3, "[03] Cadastro de Fornecedor");
+const pagar = "[01] Contas a Pagar";
+const baixar = "[02] Baixa de Títulos";
+const fornecedor = "[03] Cadastro de Fornecedor";
 
 const triggered: TriggeredRisk[] = [
   {
-    risk: { id: "SOD_001", kind: "funcao", description: "d1", criticality: 3 },
+    risk: { id: "SOD_001", kind: "funcao", description: "d1", criticality: "Alta" },
     matches: [
-      { activity: act(1), functionality: pagar, status: "Adicionado" },
-      { activity: act(2), functionality: baixar, status: "Mantido" },
+      { activityName: act(1), functionalityName: pagar, status: "Adicionado" },
+      { activityName: act(2), functionalityName: baixar, status: "Mantido" },
     ],
   },
   {
-    risk: { id: "SOD_002", kind: "funcao", description: "d2", criticality: 2 },
+    risk: { id: "SOD_002", kind: "funcao", description: "d2", criticality: "Média" },
     matches: [
-      { activity: act(1), functionality: pagar, status: "Adicionado" },
-      { activity: act(3), functionality: fornecedor, status: "Mantido" },
+      { activityName: act(1), functionalityName: pagar, status: "Adicionado" },
+      { activityName: act(3), functionalityName: fornecedor, status: "Mantido" },
     ],
   },
   {
     // a second combination of the same risk must not repeat its id
-    risk: { id: "SOD_002", kind: "funcao", description: "d2", criticality: 2 },
+    risk: { id: "SOD_002", kind: "funcao", description: "d2", criticality: "Média" },
     matches: [
-      { activity: act(1), functionality: pagar, status: "Adicionado" },
-      { activity: act(3), functionality: baixar, status: "Mantido" },
+      { activityName: act(1), functionalityName: pagar, status: "Adicionado" },
+      { activityName: act(3), functionalityName: baixar, status: "Mantido" },
     ],
   },
 ];

@@ -12,17 +12,31 @@ import { buildChamadoNote, buildEmailNote, NO_CONFLICT_NOTE, SCENARIO_LABEL, typ
 import { parseProfileReport } from "@/lib/profile-report-import";
 import {
   analyzeProfileRisks,
+  inferProfileModule,
   listAddedFunctionalities,
   matchProfileFunctionalities,
   selectRisksWithAddedFunctionality,
+  triggeredRisksFromReport,
 } from "@/lib/sod-analysis";
-import type { ProfileFunctionalityRow, SodActivity, SodRisk, SodRiskMappings } from "@/types";
+import type {
+  ProfileFunctionalityRow,
+  ReportRiskRow,
+  SodActivity,
+  SodRisk,
+  SodRiskMappings,
+  SodRiskSource,
+} from "@/types";
 
 /**
  * Composition root for the "Analisar Perfil" screen: fetches the VAR
  * catalog and the curated risk matrix, parses an uploaded profile report,
  * and wires the pure functions in src/lib/sod-analysis.ts. Callers should
  * only ever need this hook.
+ *
+ * The risks come from the report's own risk section whenever it has one,
+ * the same way Barril Dobrado does it. The curated matrix is only the
+ * fallback for reports without that section, and the screen marks that
+ * result as partial.
  */
 export function useSodAnalysis() {
   const { varCatalog, loading: loadingCatalog, error: catalogError } = useVarCatalog();
@@ -54,6 +68,7 @@ export function useSodAnalysis() {
   );
 
   const [profileRows, setProfileRows] = useState<ProfileFunctionalityRow[]>([]);
+  const [riskSection, setRiskSection] = useState<ReportRiskRow[] | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [onlyAdded, setOnlyAdded] = useState(true);
@@ -64,8 +79,9 @@ export function useSodAnalysis() {
   const loadFile = async (file: File) => {
     setError(null);
     try {
-      const rows = await parseProfileReport(file);
+      const { rows, riskSection: section } = await parseProfileReport(file);
       setProfileRows(rows);
+      setRiskSection(section);
       setFileName(file.name);
       reportActivity(
         "analise-sod",
@@ -73,24 +89,35 @@ export function useSodAnalysis() {
       );
     } catch (err) {
       setProfileRows([]);
+      setRiskSection(null);
       setFileName(null);
       setError(err instanceof Error ? err.message : "Falha ao processar o relatório.");
     }
   };
 
+  const riskSource: SodRiskSource = riskSection ? "relatorio" : "matriz";
+
+  const modulo = useMemo(
+    () => inferProfileModule(profileRows, varCatalog, riskSection) ?? "",
+    [profileRows, varCatalog, riskSection]
+  );
+
   const matchedFunctionalities = useMemo(
-    () => matchProfileFunctionalities(profileRows, varCatalog),
-    [profileRows, varCatalog]
+    () => matchProfileFunctionalities(profileRows, varCatalog, modulo || null),
+    [profileRows, varCatalog, modulo]
   );
 
   const allTriggeredRisks = useMemo(
-    () => analyzeProfileRisks(matchedFunctionalities, risks, activities, mappings),
-    [matchedFunctionalities, risks, activities, mappings]
+    () =>
+      riskSection
+        ? triggeredRisksFromReport(riskSection, profileRows, risks)
+        : analyzeProfileRisks(matchedFunctionalities, risks, activities, mappings),
+    [riskSection, profileRows, matchedFunctionalities, risks, activities, mappings]
   );
 
   const addedFunctionalities = useMemo(
-    () => listAddedFunctionalities(profileRows, varCatalog, allTriggeredRisks),
-    [profileRows, varCatalog, allTriggeredRisks]
+    () => listAddedFunctionalities(profileRows, matchedFunctionalities, allTriggeredRisks, activities, mappings),
+    [profileRows, matchedFunctionalities, allTriggeredRisks, activities, mappings]
   );
 
   // Na criação de perfil tudo é novo, então o filtro "só adicionadas" não se aplica.
@@ -101,7 +128,12 @@ export function useSodAnalysis() {
   );
 
   const profileName = profileRows[0]?.perfil ?? null;
-  const modulo = [...new Set(profileRows.map((r) => r.sistema).filter(Boolean))].join(", ");
+  const curatedRiskCount = risks.filter((r) => (mappings[r.id]?.length ?? 0) > 0).length;
+  const reportRiskCount = new Set((riskSection ?? []).map((r) => r.riskId)).size;
+  const riskSourceLabel =
+    riskSource === "relatorio"
+      ? "Relatório Vennx"
+      : `Matriz de reserva (${curatedRiskCount} de ${risks.length} riscos curados)`;
 
   const noteInput = () => ({
     date: new Date().toLocaleDateString("pt-BR"),
@@ -124,7 +156,7 @@ export function useSodAnalysis() {
 
   const exportXlsx = async () => {
     await exportSodAnalysisXlsx(
-      { ...noteInput(), analyst: user.fullName, profileRows },
+      { ...noteInput(), analyst: user.fullName, profileRows, riskSource: riskSourceLabel },
       new Date().toISOString().slice(0, 10)
     );
     reportActivity(
@@ -132,8 +164,6 @@ export function useSodAnalysis() {
       `Exportou a análise SoD do perfil ${profileName ?? ""} (${triggeredRisks.length} combinações de risco)`
     );
   };
-
-  const curatedRiskCount = risks.filter((r) => (mappings[r.id]?.length ?? 0) > 0).length;
 
   return {
     // Whether the catalog and risk matrix are both in — matching and risk
@@ -144,6 +174,8 @@ export function useSodAnalysis() {
     referenceDataError: catalogError ?? matrixError,
     risks,
     curatedRiskCount,
+    riskSource,
+    reportRiskCount,
     fileName,
     error,
     loadFile,

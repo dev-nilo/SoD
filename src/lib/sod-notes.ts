@@ -18,9 +18,9 @@ export function groupRisksByFunctionality(triggered: TriggeredRisk[]): Functiona
   const byFunctionality = new Map<string, Set<string>>();
   for (const t of triggered) {
     for (const m of t.matches) {
-      const ids = byFunctionality.get(m.functionality.name) ?? new Set<string>();
+      const ids = byFunctionality.get(m.functionalityName) ?? new Set<string>();
       ids.add(t.risk.id);
-      byFunctionality.set(m.functionality.name, ids);
+      byFunctionality.set(m.functionalityName, ids);
     }
   }
   return [...byFunctionality].map(([functionality, ids]) => ({ functionality, riskIds: [...ids] }));
