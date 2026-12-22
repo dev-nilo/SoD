@@ -117,10 +117,7 @@ export function SodAnalysisTab() {
             <span className="text-xs font-medium text-foreground mt-2">
               {analysis.fileName
                 ? analysis.fileName
-                : "Clique ou arraste o relatório do perfil (.xlsx)"}
-            </span>
-            <span className="text-[10px] text-muted-foreground">
-              Colunas esperadas: Perfil, Sistema, Funcionalidade, Status, e a seção &quot;Riscos SoD para perfil&quot; do Vennx
+                : "Relatório do perfil (.xlsx)"}
             </span>
             <input
               type="file"
@@ -142,7 +139,7 @@ export function SodAnalysisTab() {
 
           {analysis.profileRows.length > 0 && analysis.loadingReferenceData && (
             <p className="text-xs text-muted-foreground">
-              Carregando catálogo VAR e matriz de riscos...
+              Carregando...
             </p>
           )}
 
@@ -203,9 +200,8 @@ export function SodAnalysisTab() {
               <div className="flex gap-2 rounded-xl border border-warning/40 bg-warning/10 p-3 text-xs text-foreground">
                 <AlertTriangle className="w-4 h-4 text-warning shrink-0" />
                 <p>
-                  Resultado parcial. O relatório não traz a seção &quot;Riscos SoD para perfil&quot;, então a análise
-                  usou a matriz curada, que cobre {analysis.curatedRiskCount} de {analysis.risks.length} riscos. Um
-                  risco não curado não aparece aqui mesmo que o perfil o tenha.
+                  Resultado parcial: sem a seção &quot;Riscos SoD para perfil&quot;. Matriz curada cobre{" "}
+                  {analysis.curatedRiskCount} de {analysis.risks.length} riscos; os não curados não aparecem.
                 </p>
               </div>
             )}
@@ -217,7 +213,7 @@ export function SodAnalysisTab() {
                 </p>
                 {analysis.addedCount === 0 ? (
                   <p className="text-xs text-muted-foreground">
-                    O relatório não marca nenhuma funcionalidade como adicionada.
+                    Nenhuma funcionalidade adicionada.
                   </p>
                 ) : (
                   <ul className="space-y-1">
@@ -229,16 +225,16 @@ export function SodAnalysisTab() {
                           {isPartial && !f.recognized && (
                             <Badge variant="warning">
                               <FileWarning className="w-3 h-3" />
-                              não reconhecida no VAR: a matriz não consegue avaliá-la
+                              não reconhecida no VAR
                             </Badge>
                           )}
                         </div>
                         {isPartial && !f.inRisk && f.recognized && (
                           <p className="pl-3 text-muted-foreground">
                             {f.activities.length === 0
-                              ? "Não pertence a nenhuma atividade do sistema."
+                              ? "Sem atividade no sistema."
                               : f.activities
-                                  .map((a) => `${a.name} · ${a.curated ? "atividade curada" : "nenhum risco curado usa esta atividade"}`)
+                                  .map((a) => `${a.name} · ${a.curated ? "curada" : "não curada"}`)
                                   .join(" / ")}
                           </p>
                         )}
@@ -264,7 +260,7 @@ export function SodAnalysisTab() {
                 : noteButton("aprovado")}
               <Button variant="secondary" onClick={() => void analysis.exportXlsx()}>
                 <FileSpreadsheet className="w-3.5 h-3.5" />
-                Exportar Excel da análise
+                Exportar Excel
               </Button>
             </div>
 
@@ -272,9 +268,9 @@ export function SodAnalysisTab() {
               <p className="py-8 text-center text-sm text-muted-foreground">
                 {analysis.allTriggeredRisksCount === 0
                   ? isPartial
-                    ? `Nenhum dos ${analysis.curatedRiskCount} riscos curados foi encontrado neste perfil.`
-                    : "O relatório Vennx não aponta nenhum risco para este perfil."
-                  : "Nenhum dos riscos encontrados envolve uma funcionalidade adicionada. Desmarque o filtro para ver todos."}
+                    ? "Nenhum risco curado encontrado."
+                    : "Nenhum risco no relatório Vennx."
+                  : "Nenhum risco com funcionalidade adicionada."}
               </p>
             ) : (
               analysis.triggeredRisks.map((t, idx) => (
@@ -310,7 +306,7 @@ export function SodAnalysisTab() {
                         </p>
                         {isAddedStatus(m.status) && (
                           <Badge variant="destructive">
-                            Adicionado neste ticket
+                            Adicionado
                           </Badge>
                         )}
                       </div>

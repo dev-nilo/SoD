@@ -42,4 +42,4 @@ None beyond the running application itself (no testimonials, case studies or oth
 2. Terminology fidelity: Portuguese domain terms are load-bearing product vocabulary, not copy to be polished or translated.
 3. Zero-divergence is the success signal: the interface must make a "clean" comparison run (no divergent/not-found rows) unmistakable before export is allowed to feel complete.
 4. Precision over throughput: output feeds a downstream import, so reviewability of individual matches matters more than raw speed.
-5. Multi-user internal tool: several colleagues operate this, so the design shouldn't assume a lone power-user's tacit knowledge.
+5. Expert operators: several colleagues use the tool, and all of them already know the procedure. Screens carry labels, data, state and warnings, not instructions or explanatory copy, so the analyst can scan and act.

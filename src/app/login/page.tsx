@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { Workflow } from "lucide-react";
 
 import { LoginForm } from "@/components/auth/login-form";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getCurrentUser } from "@/lib/server/session";
 
 export default async function LoginPage() {
@@ -17,7 +17,6 @@ export default async function LoginPage() {
           </div>
           <div>
             <CardTitle>Barril Valida</CardTitle>
-            <CardDescription>Entre com o usuário criado pelo administrador.</CardDescription>
           </div>
         </CardHeader>
         <CardContent>

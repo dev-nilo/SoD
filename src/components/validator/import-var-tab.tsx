@@ -60,7 +60,7 @@ export function ImportVarTab({
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-muted/40 p-4 rounded-xl border border-border">
         <div>
           <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
-            Planilha de carga do VAR
+            Importa VAR
           </h3>
         </div>
 
@@ -74,7 +74,7 @@ export function ImportVarTab({
             ) : (
               <>
                 <Copy className="w-3.5 h-3.5" />
-                Copiar para Excel (Ctrl+V)
+                Copiar para Excel
               </>
             )}
           </Button>
@@ -118,10 +118,10 @@ export function ImportVarTab({
           {hasExported ? (
             <>
               <CheckCircle2 className="w-3.5 h-3.5 text-success" />
-              Arquivo baixado. Validação concluída.
+              Validação concluída.
             </>
           ) : (
-            "Baixe ou copie a planilha acima para concluir a validação."
+            null
           )}
         </p>
 

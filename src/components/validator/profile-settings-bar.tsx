@@ -54,7 +54,7 @@ export function ProfileSettingsBar({
       </div>
 
       <div>
-        <Label htmlFor="module">Módulo TOTVS para Comparação</Label>
+        <Label htmlFor="module">Módulo</Label>
         <Select value={selectedModule} onValueChange={onSelectedModuleChange}>
           <SelectTrigger id="module">
             <SelectValue />

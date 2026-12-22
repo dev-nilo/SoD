@@ -30,13 +30,13 @@ function UploadSlot({ label, icon: Icon, profile, profileName, error, onFile }: 
       <label className="flex flex-col items-center justify-center border-2 border-dashed border-border hover:border-foreground/30 rounded-xl p-6 h-40 cursor-pointer hover:bg-accent transition-colors text-center">
         <UploadCloud className="w-8 h-8 text-muted-foreground" />
         <span className="text-xs font-medium text-foreground mt-2">
-          {profile ? profile.fileName : "Clique para enviar o relatório do perfil (.xlsx)"}
+          {profile ? profile.fileName : "Relatório do perfil (.xlsx)"}
         </span>
-        <span className="text-[10px] text-muted-foreground">
-          {profile
-            ? `${profileName} · ${profile.rows.length} funcionalidades`
-            : "Colunas esperadas: Perfil, Sistema, Funcionalidade, Status"}
-        </span>
+        {profile && (
+          <span className="text-[10px] text-muted-foreground">
+            {profileName} · {profile.rows.length} funcionalidades
+          </span>
+        )}
         <input
           type="file"
           accept=".xlsx,.xls"
@@ -76,9 +76,6 @@ export function ProfileComparatorTab() {
       <Card>
         <CardHeader>
           <CardTitle>Comparador de Perfis</CardTitle>
-          <CardDescription>
-            Envie o relatório de funcionalidades de dois perfis e veja o que falta, o que sobra e o que é comum.
-          </CardDescription>
         </CardHeader>
 
         <CardContent className="space-y-6">

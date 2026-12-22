@@ -42,11 +42,6 @@ export function SodCurationTab() {
             <ShieldAlert className="w-4 h-4 text-primary" />
             Curadoria da matriz de riscos SoD
           </CardTitle>
-          <CardDescription>
-            Para cada risco, selecione as atividades do sistema que, combinadas, o configuram. A aba &quot;Analisar
-            Perfil&quot; usa os riscos do próprio relatório Vennx; esta matriz só entra quando o relatório não traz a
-            seção &quot;Riscos SoD para perfil&quot;.
-          </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex items-center gap-4 text-sm">
@@ -56,7 +51,7 @@ export function SodCurationTab() {
             <label className="ml-auto">
               <span className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs font-medium cursor-pointer hover:bg-accent transition-colors">
                 <UploadCloud className="w-3.5 h-3.5" />
-                Aprender ligações de um relatório Vennx
+                Aprender de relatório Vennx
               </span>
               <input
                 type="file"
@@ -165,7 +160,7 @@ export function SodCurationTab() {
         <Card className="lg:col-span-3 flex flex-col">
           {!curation.selectedRisk ? (
             <CardContent className="flex-1 flex items-center justify-center py-16 text-sm text-muted-foreground">
-              Selecione um risco à esquerda para mapear suas atividades.
+              Selecione um risco.
             </CardContent>
           ) : (
             <>
@@ -219,9 +214,6 @@ export function SodCurationTab() {
                     {curation.draftActivityIds.length} atividade(s) selecionada(s) · implicam{" "}
                     {curation.impliedFunctionalityIds.length} funcionalidade(s) do VAR
                   </p>
-                  <p className="text-[11px] text-muted-foreground">
-                    Um perfil que possua todas essas funcionalidades caracteriza o risco {curation.selectedRisk.id}.
-                  </p>
                 </div>
 
                 <Button onClick={curation.saveMapping} disabled={curation.saving} className="self-end">
@@ -255,7 +247,7 @@ function LearnPreview({
 
   return (
     <div className="mt-4 rounded-xl border border-border bg-muted/40 p-3 space-y-3 text-xs">
-      <p className="font-medium text-foreground">Prévia do que {fileName} ensina à matriz</p>
+      <p className="font-medium text-foreground">Prévia: {fileName}</p>
       <ul className="space-y-0.5 text-muted-foreground">
         <li>
           {plan.newLinks.length} ligação(ões) nova(s) em {byRisk.size} risco(s)
@@ -278,7 +270,6 @@ function LearnPreview({
           ))}
         </ul>
       )}
-      <p className="text-muted-foreground">Nada é removido: ligações que o relatório não cita continuam como estão.</p>
       <div className="flex gap-2">
         <Button size="sm" onClick={onConfirm} disabled={learning || plan.newLinks.length === 0}>
           <Save className="w-3.5 h-3.5" />

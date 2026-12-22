@@ -82,7 +82,7 @@ export function ComparisonTab({
             <Button
               variant="warning"
               onClick={onAcceptHighConfidenceDivergences}
-              title={`Aprova as ${highConfidenceCount} divergências de alta confiança (mesmo item do catálogo, só formatação ou código)`}
+              title="Mesmo item do catálogo, só formatação ou código"
             >
               <CheckCheck className="w-3.5 h-3.5" />
               Aceitar alta confiança ({highConfidenceCount})
@@ -102,9 +102,9 @@ export function ComparisonTab({
             <TableRow>
               <TableHead className="w-12 text-center">#</TableHead>
               <TableHead className="w-36">Status</TableHead>
-              <TableHead className="min-w-[200px]">Funcionalidade Original (RM)</TableHead>
+              <TableHead className="min-w-[200px]">Funcionalidade (RM)</TableHead>
               <TableHead className="w-8 hidden lg:table-cell" aria-hidden />
-              <TableHead className="min-w-[260px]">Funcionalidade Sugerida (VAR)</TableHead>
+              <TableHead className="min-w-[260px]">Sugestão (VAR)</TableHead>
               <TableHead className="w-24">ID VAR</TableHead>
               <TableHead className="w-28 text-center">Ações</TableHead>
             </TableRow>
@@ -113,7 +113,7 @@ export function ComparisonTab({
             {filteredResults.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={7} className="py-12 text-center text-muted-foreground">
-                  Nenhum registro encontrado para os filtros selecionados.
+                  Nenhuma linha neste filtro.
                 </TableCell>
               </TableRow>
             ) : (

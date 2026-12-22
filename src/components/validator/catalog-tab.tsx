@@ -36,7 +36,7 @@ function ImportSummary({ result }: { result: CatalogImportResult }) {
       {result.missing.length > 0 && (
         <details>
           <summary className="cursor-pointer text-muted-foreground">
-            Estão no dicionário mas não vieram na planilha. Foram mantidas; remova manualmente se for o caso.
+            Ausentes na planilha (mantidas no dicionário)
           </summary>
           <ul className="mt-1.5 max-h-40 overflow-y-auto font-mono space-y-0.5">
             {result.missing.map((m) => (
@@ -93,8 +93,7 @@ export function CatalogTab({
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-muted/40 p-3.5 rounded-xl border border-border">
         <div className="flex items-center gap-2">
           <Database className="w-4 h-4 text-foreground" />
-          <span className="text-sm font-semibold text-foreground">Catálogo Master de Funcionalidades do VAR</span>
-          <Badge>{varCatalog.length} funcionalidades mapeadas</Badge>
+          <Badge>{varCatalog.length} funcionalidades</Badge>
         </div>
 
         {canEdit && (
@@ -123,13 +122,6 @@ export function CatalogTab({
           </div>
         )}
       </div>
-
-      {canEdit && (
-        <p className="text-xs text-muted-foreground">
-          A planilha precisa das colunas ID Funcionalidade, Funcionalidade, ID Módulo e Módulo. Itens existentes são
-          atualizados pelo ID; nada é apagado.
-        </p>
-      )}
 
       {importError && (
         <p className="flex items-center gap-1.5 text-xs text-destructive">

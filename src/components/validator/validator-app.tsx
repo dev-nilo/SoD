@@ -16,7 +16,6 @@ import {
   SheetContent,
   SheetHeader,
   SheetTitle,
-  SheetDescription,
 } from "@/components/ui/sheet";
 import { CatalogTab } from "@/components/validator/catalog-tab";
 import { ComparisonTab } from "@/components/validator/comparison-tab";
@@ -166,12 +165,6 @@ export function ValidatorApp() {
 
             <TabsContent value="entrada" className="space-y-6">
               <div className="space-y-3">
-                <div>
-                  <h2 className="text-sm font-semibold text-foreground">
-                    Configuração do perfil
-                  </h2>
-                </div>
-
                 <ProfileSettingsBar
                   profileId={validator.profileId}
                   onProfileIdChange={validator.setProfileId}
@@ -237,12 +230,9 @@ export function ValidatorApp() {
       />
 
       <Sheet open={catalogOpen} onOpenChange={setCatalogOpen}>
-        <SheetContent className="p-0">
+        <SheetContent className="p-0" aria-describedby={undefined}>
           <SheetHeader>
             <SheetTitle>Dicionário do VAR</SheetTitle>
-            <SheetDescription>
-              Catálogo de referência das funcionalidades mapeadas no VAR.
-            </SheetDescription>
           </SheetHeader>
 
           <div className="flex-1 overflow-y-auto p-4">

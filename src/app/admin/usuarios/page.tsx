@@ -25,9 +25,6 @@ export default async function AdminUsuariosPage() {
         <Card>
           <CardHeader>
             <CardTitle>Usuários</CardTitle>
-            <CardDescription>
-              Só administradores criam contas. Desativar bloqueia o login e mantém o histórico.
-            </CardDescription>
           </CardHeader>
           <CardContent>
             <UsersAdmin users={users} />

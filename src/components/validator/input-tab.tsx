@@ -1,6 +1,6 @@
 "use client";
 
-import { FileText, HelpCircle, Trash2, UploadCloud } from "lucide-react";
+import { FileText, Trash2, UploadCloud } from "lucide-react";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
@@ -20,7 +20,7 @@ export function InputTab({ rawInputText, onRawInputTextChange, onFileUpload }: I
         <CardHeader className="flex-row items-center justify-between gap-3 space-y-0">
           <CardTitle className="flex items-center gap-2">
             <FileText className="w-4 h-4 text-primary" />
-            Lista de funcionalidades do RM (1 por linha)
+            Funcionalidades do RM
           </CardTitle>
 
           <div className="flex items-center gap-3 shrink-0">
@@ -43,7 +43,7 @@ export function InputTab({ rawInputText, onRawInputTextChange, onFileUpload }: I
             value={rawInputText}
             onChange={(e) => onRawInputTextChange(e.target.value)}
             rows={16}
-            placeholder="Cole aqui a lista de funcionalidades copiada da coluna A da aba Funcionalidades - RM..."
+            placeholder="Uma funcionalidade por linha"
           />
         </CardContent>
       </Card>
@@ -53,18 +53,13 @@ export function InputTab({ rawInputText, onRawInputTextChange, onFileUpload }: I
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <UploadCloud className="w-4 h-4 text-primary" />
-              Carregar de arquivo (.xlsx / .csv / .txt)
+              Carregar arquivo
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              Importe a lista de funcionalidades exportada do RM ou uma planilha de perfil.
-            </p>
-
             <label className="flex flex-col items-center justify-center border-2 border-dashed border-border hover:border-foreground/30 rounded-xl p-6 cursor-pointer hover:bg-accent transition-colors text-center group">
               <UploadCloud className="w-8 h-8 text-muted-foreground group-hover:text-foreground transition-colors" />
-              <span className="text-xs font-medium text-foreground mt-2">Clique para selecionar</span>
-              <span className="text-[10px] text-muted-foreground">ou arraste o arquivo até aqui</span>
+              <span className="text-xs font-medium text-foreground mt-2">.xlsx, .csv ou .txt</span>
               <input
                 type="file"
                 accept=".xlsx,.xls,.csv,.txt,.tsv"
@@ -75,26 +70,6 @@ export function InputTab({ rawInputText, onRawInputTextChange, onFileUpload }: I
                 className="hidden"
               />
             </label>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-muted/40 shadow-none">
-          <CardContent className="space-y-2.5 text-xs text-muted-foreground pt-4">
-            <h5 className="font-semibold text-foreground flex items-center gap-1.5">
-              <HelpCircle className="w-3.5 h-3.5" />
-              Instruções &amp; dicas do processo
-            </h5>
-            <ul className="space-y-1.5 list-disc list-inside text-[11px] leading-relaxed">
-              <li>
-                O algoritmo corrige automaticamente discrepâncias como <code className="text-foreground">[1]</code> para{" "}
-                <code className="text-foreground">[01]</code>.
-              </li>
-              <li>
-                Quebras de linha internas (ex: <code className="text-foreground">Clientes \nFornecedores</code>) são
-                normalizadas automaticamente.
-              </li>
-              <li>Funcionalidades não cadastradas são destacadas em vermelho para intervenção manual.</li>
-            </ul>
           </CardContent>
         </Card>
       </div>
