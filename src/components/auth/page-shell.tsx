@@ -16,11 +16,11 @@ export function PageShell({ title, children }: { title: string; children: React.
           </div>
           <h1 className="text-sm font-semibold text-foreground truncate">{title}</h1>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           <Button variant="secondary" asChild>
-            <Link href="/">
+            <Link href="/" aria-label="Voltar ao app">
               <ArrowLeft className="w-3.5 h-3.5" />
-              Voltar ao app
+              <span className="hidden sm:inline">Voltar ao app</span>
             </Link>
           </Button>
           <ThemeToggle />

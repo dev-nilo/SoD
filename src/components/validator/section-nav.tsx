@@ -20,7 +20,7 @@ interface SectionNavProps {
 
 export function SectionNav({ active, onChange, items }: SectionNavProps) {
   return (
-    <div className="flex items-center gap-1 bg-muted p-1 rounded-lg border border-border">
+    <nav className="flex w-full items-center gap-1 bg-muted p-1 rounded-lg border border-border sm:w-auto">
       {items.map((item) => {
         const Icon = item.icon;
         const isActive = active === item.id;
@@ -29,18 +29,19 @@ export function SectionNav({ active, onChange, items }: SectionNavProps) {
             key={item.id}
             type="button"
             onClick={() => onChange(item.id)}
+            aria-current={isActive ? "page" : undefined}
             className={cn(
-              "flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors",
+              "flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap px-2 py-1.5 rounded-md text-xs font-medium transition-colors sm:flex-none sm:px-3 sm:text-sm",
               isActive
                 ? "bg-background text-foreground border border-border shadow-sm"
                 : "text-muted-foreground hover:text-foreground"
             )}
           >
-            <Icon className="w-3.5 h-3.5" />
+            <Icon className="hidden w-3.5 h-3.5 sm:block" />
             {item.label}
           </button>
         );
       })}
-    </div>
+    </nav>
   );
 }

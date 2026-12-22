@@ -21,10 +21,10 @@ export function UserMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost">
+        <Button variant="ghost" aria-label={`Menu de ${user.fullName}`}>
           <User className="w-3.5 h-3.5" />
-          <span className="max-w-[140px] truncate">{user.fullName}</span>
-          <ChevronDown className="w-3 h-3 text-muted-foreground" />
+          <span className="hidden max-w-[140px] truncate sm:inline">{user.fullName}</span>
+          <ChevronDown className="hidden w-3 h-3 text-muted-foreground sm:block" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-52">
