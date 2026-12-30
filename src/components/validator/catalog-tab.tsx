@@ -1,21 +1,23 @@
 "use client";
 
+import { useState } from "react";
 import { AlertTriangle, FileSpreadsheet, Plus } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { CatalogEntryForm } from "@/components/validator/catalog-entry-form";
 import { FileButton } from "@/components/validator/file-button";
 import { Card } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { CatalogImportResult } from "@/hooks/use-var-catalog";
-import { codeFromName } from "@/lib/catalog-upload";
-import type { VarCatalogItem } from "@/types";
+import type { ModuleOption, VarCatalogItem } from "@/types";
 
 interface CatalogTabProps {
   varCatalog: VarCatalogItem[];
+  modules: ModuleOption[];
   /** Only admins change the catalog; everyone else just reads it. */
   canEdit: boolean;
-  onAddEntry: (entry: VarCatalogItem) => void;
+  onAddEntry: (entry: VarCatalogItem, overwrite: boolean) => Promise<string | null>;
   onImportFile: (file: File) => void;
   importing: boolean;
   importResult: CatalogImportResult | null;
@@ -64,6 +66,7 @@ function ImportSummary({ result }: { result: CatalogImportResult }) {
 
 export function CatalogTab({
   varCatalog,
+  modules,
   canEdit,
   onAddEntry,
   onImportFile,
@@ -71,23 +74,7 @@ export function CatalogTab({
   importResult,
   importError,
 }: CatalogTabProps) {
-  const handleAdd = () => {
-    const newEntry = window.prompt(
-      "Adicione no formato: ID,Nome,ID_Modulo,Nome_Modulo\nEx: 9999,[01.02.03] Minha Nova Funcionalidade,2,TOTVS Gestão Financeira"
-    );
-    if (!newEntry) return;
-
-    const [id, name, moduleId, moduleName] = newEntry.split(",");
-    if (!id || !name) return;
-
-    onAddEntry({
-      id: Number(id.trim()),
-      code: codeFromName(name),
-      name: name.trim(),
-      moduleId: Number(moduleId?.trim() || 2),
-      moduleName: moduleName?.trim() || "TOTVS Gestão Financeira",
-    });
-  };
+  const [adding, setAdding] = useState(false);
 
   return (
     <div className="space-y-4">
@@ -96,11 +83,20 @@ export function CatalogTab({
           <FileButton accept=".xlsx,.xls" icon={FileSpreadsheet} disabled={importing} onFile={onImportFile}>
             {importing ? "Importando..." : "Importar planilha da Base VAR"}
           </FileButton>
-          <Button variant="secondary" onClick={handleAdd}>
+          <Button variant="secondary" onClick={() => setAdding(true)} disabled={adding}>
             <Plus className="w-3.5 h-3.5" />
             Adicionar nova ao dicionário
           </Button>
         </div>
+      )}
+
+      {canEdit && adding && (
+        <CatalogEntryForm
+          varCatalog={varCatalog}
+          modules={modules}
+          onSave={onAddEntry}
+          onClose={() => setAdding(false)}
+        />
       )}
 
       {importError && (

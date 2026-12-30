@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 
 import { loadResource } from "@/lib/async-resource";
+import { fetchJson } from "@/lib/fetch-json";
 import { readWorkbookRows } from "@/lib/file-import";
 import { extractRiskSection, RISK_SECTION_TITLE } from "@/lib/profile-report-import";
 import * as SodCuration from "@/lib/sod-curation";
@@ -21,6 +22,11 @@ export function useSodCuration() {
   const [mappings, setMappings] = useState<SodRiskMappings>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<unknown>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const reload = () => {
+    setLoading(true);
+    setReloadKey((k) => k + 1);
+  };
 
   const [selectedRiskId, setSelectedRiskId] = useState<string | null>(null);
   const [draftActivityIds, setDraftActivityIds] = useState<number[]>([]);
@@ -33,9 +39,10 @@ export function useSodCuration() {
   useEffect(
     () =>
       loadResource<{ risks: SodRisk[]; activities: SodActivity[]; mappings: SodRiskMappings }>(
-        () => fetch("/api/sod-risks").then((res) => res.json()),
+        () => fetchJson("/api/sod-risks"),
         {
           onData: (data) => {
+            setError(null);
             setRisks(data.risks);
             setActivities(data.activities);
             setMappings(data.mappings);
@@ -47,7 +54,7 @@ export function useSodCuration() {
           onSettled: () => setLoading(false),
         }
       ),
-    []
+    [reloadKey]
   );
 
   const stats = useMemo(() => SodCuration.selectStats(risks, mappings), [risks, mappings]);
@@ -160,6 +167,7 @@ export function useSodCuration() {
     confirmLearn,
     loading,
     error,
+    reload,
     risks,
     activities,
     mappings,

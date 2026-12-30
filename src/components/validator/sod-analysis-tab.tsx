@@ -20,6 +20,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { FileButton } from "@/components/validator/file-button";
+import { LoadError } from "@/components/validator/load-error";
 import { useSodAnalysis } from "@/hooks/use-sod-analysis";
 import { isAddedStatus } from "@/lib/sod-analysis";
 import { SCENARIO_LABEL, type SodScenario } from "@/lib/sod-notes";
@@ -46,6 +47,7 @@ export function SodAnalysisTab() {
   const analysis = useSodAnalysis();
   const [copied, setCopied] = useState<NoteKind | null>(null);
   const [showAllAdded, setShowAllAdded] = useState(false);
+  const referenceReady = !analysis.loadingReferenceData && !analysis.referenceDataError;
   const isPartial = analysis.riskSource === "matriz";
   const visibleAdded = showAllAdded
     ? analysis.addedFunctionalities
@@ -125,7 +127,7 @@ export function SodAnalysisTab() {
         )}
 
         {analysis.profileRows.length > 0 &&
-          !analysis.loadingReferenceData && (
+          referenceReady && (
             <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
               <span className="font-semibold text-foreground">
                 {analysis.profileName}
@@ -148,7 +150,15 @@ export function SodAnalysisTab() {
           )}
       </div>
 
-      {analysis.profileRows.length > 0 && !analysis.loadingReferenceData && (
+      {!analysis.loadingReferenceData && Boolean(analysis.referenceDataError) && (
+        <LoadError
+          what="os dados de referência da análise"
+          error={analysis.referenceDataError}
+          onRetry={analysis.reloadReferenceData}
+        />
+      )}
+
+      {analysis.profileRows.length > 0 && referenceReady && (
         <Card>
           <CardHeader className="flex flex-col gap-3 space-y-0 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-1">

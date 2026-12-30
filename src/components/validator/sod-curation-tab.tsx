@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { FileButton } from "@/components/validator/file-button";
+import { LoadError } from "@/components/validator/load-error";
 import { useSodCuration } from "@/hooks/use-sod-curation";
 import { cn } from "@/lib/utils";
 import type { LearnedLinksPlan, SodCurationFilter } from "@/lib/sod-curation";
@@ -33,6 +34,10 @@ export function SodCurationTab() {
         </CardContent>
       </Card>
     );
+  }
+
+  if (curation.error) {
+    return <LoadError what="a matriz de riscos SoD" error={curation.error} onRetry={curation.reload} />;
   }
 
   return (

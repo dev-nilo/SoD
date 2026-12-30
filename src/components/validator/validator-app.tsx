@@ -25,6 +25,7 @@ import {
 } from "@/components/validator/flow-stepper";
 import { ImportVarTab } from "@/components/validator/import-var-tab";
 import { InputTab } from "@/components/validator/input-tab";
+import { LoadError } from "@/components/validator/load-error";
 import { ManualSelectDialog } from "@/components/validator/manual-select-dialog";
 import { ProfileComparatorTab } from "@/components/validator/profile-comparator-tab";
 import { ProfileSettingsBar } from "@/components/validator/profile-settings-bar";
@@ -153,6 +154,10 @@ export function ValidatorApp() {
       />
 
       <main className="flex-1 max-w-7xl w-full mx-auto p-6 space-y-6">
+        {section === "validador" && Boolean(validator.catalog.error) && !validator.catalog.loading && (
+          <LoadError what="o dicionário do VAR" error={validator.catalog.error} onRetry={validator.catalog.reload} />
+        )}
+
         {section === "validador" && (
           <Tabs
             value={activeTab}
@@ -238,7 +243,8 @@ export function ValidatorApp() {
           <div className="flex-1 overflow-y-auto p-4">
             <CatalogTab
               varCatalog={validator.varCatalog}
-              canEdit={canEditCatalog}
+              modules={validator.availableModules}
+              canEdit={canEditCatalog && !validator.catalog.error && !validator.catalog.loading}
               onAddEntry={validator.addCatalogEntry}
               onImportFile={validator.catalog.importCatalogFile}
               importing={validator.catalog.importing}

@@ -6,6 +6,7 @@ import { useCurrentUser } from "@/components/auth/current-user-context";
 import { useVarCatalog } from "@/hooks/use-var-catalog";
 import { copyToClipboard } from "@/lib/csv-export";
 import { loadResource } from "@/lib/async-resource";
+import { fetchJson } from "@/lib/fetch-json";
 import { reportActivity } from "@/lib/report-activity";
 import { exportSodAnalysisXlsx } from "@/lib/sod-export";
 import { buildChamadoNote, buildEmailNote, NO_CONFLICT_NOTE, SCENARIO_LABEL, type SodScenario } from "@/lib/sod-notes";
@@ -39,20 +40,29 @@ import type {
  * result as partial.
  */
 export function useSodAnalysis() {
-  const { varCatalog, loading: loadingCatalog, error: catalogError } = useVarCatalog();
+  const { varCatalog, loading: loadingCatalog, error: catalogError, reload: reloadCatalog } = useVarCatalog();
 
   const [risks, setRisks] = useState<SodRisk[]>([]);
   const [activities, setActivities] = useState<SodActivity[]>([]);
   const [mappings, setMappings] = useState<SodRiskMappings>({});
   const [loadingMatrix, setLoadingMatrix] = useState(true);
   const [matrixError, setMatrixError] = useState<unknown>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const reloadReferenceData = () => {
+    if (catalogError) reloadCatalog();
+    if (matrixError) {
+      setLoadingMatrix(true);
+      setReloadKey((k) => k + 1);
+    }
+  };
 
   useEffect(
     () =>
       loadResource<{ risks: SodRisk[]; activities: SodActivity[]; mappings: SodRiskMappings }>(
-        () => fetch("/api/sod-risks").then((res) => res.json()),
+        () => fetchJson("/api/sod-risks"),
         {
           onData: (data) => {
+            setMatrixError(null);
             setRisks(data.risks);
             setActivities(data.activities);
             setMappings(data.mappings);
@@ -64,7 +74,7 @@ export function useSodAnalysis() {
           onSettled: () => setLoadingMatrix(false),
         }
       ),
-    []
+    [reloadKey]
   );
 
   const [profileRows, setProfileRows] = useState<ProfileFunctionalityRow[]>([]);
@@ -172,6 +182,7 @@ export function useSodAnalysis() {
     // display on this rather than showing those numbers mid-fetch.
     loadingReferenceData: loadingCatalog || loadingMatrix,
     referenceDataError: catalogError ?? matrixError,
+    reloadReferenceData,
     risks,
     curatedRiskCount,
     riskSource,
