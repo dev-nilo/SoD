@@ -7,13 +7,14 @@ import { authConfig } from "@/auth.config";
 import { getDb } from "@/db";
 import { users } from "@/db/schema";
 import { logActivity } from "@/lib/server/activity";
+import { passwordStamp } from "@/lib/server/password-stamp";
 import { isUserRole } from "@/lib/user-rules";
 
 class InactiveUserError extends CredentialsSignin {
   code = "inactive";
 }
 
-export const { handlers, auth, signIn, signOut } = NextAuth({
+export const { handlers, auth, signIn, signOut, unstable_update: updateSession } = NextAuth({
   ...authConfig,
   providers: [
     Credentials({
@@ -35,6 +36,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           id: String(user.id),
           name: user.fullName,
           role: isUserRole(user.role) ? user.role : "user",
+          passwordStamp: passwordStamp(user.passwordHash),
         };
       },
     }),

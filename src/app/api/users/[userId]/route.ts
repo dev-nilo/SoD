@@ -5,7 +5,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { users } from "@/db/schema";
 import { logActivity } from "@/lib/server/activity";
-import { requireUser } from "@/lib/server/session";
+import { keepSessionAfterPasswordChange, requireUser } from "@/lib/server/session";
 import { listUsers } from "@/lib/server/users";
 import { checkUserChange, isUserRole, validateNewPassword, type UserChange } from "@/lib/user-rules";
 
@@ -58,6 +58,7 @@ export async function PATCH(request: NextRequest, { params }: Params) {
   if (blocked) return NextResponse.json({ error: blocked }, { status: 409 });
 
   await getDb().update(users).set(set).where(eq(users.id, target.id));
+  if (set.passwordHash && target.id === guard.user.id) await keepSessionAfterPasswordChange(set.passwordHash);
   await logActivity(guard.user.id, "gestao-usuarios", `Editou o usuário ${target.username}: ${done.join(", ")}`);
   return NextResponse.json({ ok: true });
 }

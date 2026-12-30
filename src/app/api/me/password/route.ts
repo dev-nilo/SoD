@@ -5,7 +5,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { users } from "@/db/schema";
 import { logActivity } from "@/lib/server/activity";
-import { requireUser } from "@/lib/server/session";
+import { keepSessionAfterPasswordChange, requireUser } from "@/lib/server/session";
 import { validateNewPassword } from "@/lib/user-rules";
 
 export async function POST(request: NextRequest) {
@@ -25,10 +25,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Senha atual incorreta." }, { status: 400 });
   }
 
-  await db
-    .update(users)
-    .set({ passwordHash: await bcrypt.hash(newPassword, 10) })
-    .where(eq(users.id, guard.user.id));
+  const passwordHash = await bcrypt.hash(newPassword, 10);
+  await db.update(users).set({ passwordHash }).where(eq(users.id, guard.user.id));
+  await keepSessionAfterPasswordChange(passwordHash);
   await logActivity(guard.user.id, "troca-senha", "Trocou a própria senha");
   return NextResponse.json({ ok: true });
 }

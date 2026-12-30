@@ -6,15 +6,17 @@ import type { UserRole } from "@/lib/user-rules";
 declare module "next-auth" {
   interface User {
     role?: UserRole;
+    passwordStamp?: string;
   }
   interface Session {
-    user: { id: string; name: string; role: UserRole };
+    user: { id: string; name: string; role: UserRole; passwordStamp: string };
   }
 }
 
 declare module "@auth/core/jwt" {
   interface JWT {
     role?: UserRole;
+    passwordStamp?: string;
   }
 }
 
@@ -36,16 +38,24 @@ export const authConfig = {
       }
       return false; // redireciona para /login
     },
-    jwt({ token, user }) {
+    jwt({ token, user, trigger, session }) {
       if (user) {
         token.sub = user.id;
         token.role = user.role;
+        token.passwordStamp = user.passwordStamp;
+      }
+      // Keeps the session that changed its own password (see keepSessionAfterPasswordChange).
+      // Browsers can trigger updates too, so only the stamp is taken, never re-read from the
+      // DB here: an outdated session doesn't know the new stamp and can't renew itself.
+      if (trigger === "update" && typeof session?.user?.passwordStamp === "string") {
+        token.passwordStamp = session.user.passwordStamp;
       }
       return token;
     },
     session({ session, token }) {
       session.user.id = token.sub ?? "";
       session.user.role = token.role ?? "user";
+      session.user.passwordStamp = token.passwordStamp ?? "";
       return session;
     },
   },
