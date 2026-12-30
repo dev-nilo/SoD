@@ -153,6 +153,10 @@ describe("selectImportaVarData", () => {
     expect(selectImportaVarData(rows, "3129", "Z_TEST")).toHaveLength(1);
   });
 
+  it("exports the profile code in uppercase, as the screen shows it", () => {
+    expect(selectImportaVarData([makeRow()], "3129", " z_coordPermaret ")[0].perfil).toBe("Z_COORDPERMARET");
+  });
+
   it("falls back to a placeholder profile name when none is set", () => {
     const rows = [makeRow()];
     expect(selectImportaVarData(rows, "3129", "")[0].perfil).toBe("PERFIL_SEM_NOME");

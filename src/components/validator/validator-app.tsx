@@ -34,7 +34,7 @@ import { SiteHeader } from "@/components/validator/site-header";
 import { SodAnalyzerTab } from "@/components/validator/sod-analyzer-tab";
 import { useCurrentUser } from "@/components/auth/current-user-context";
 import { useProfileValidator } from "@/hooks/use-profile-validator";
-import { countFunctionalityLines, selectIsSessionResolved } from "@/lib/comparison-session";
+import { countFunctionalityLines, normalizeProfileCode, selectIsSessionResolved } from "@/lib/comparison-session";
 import { exportToXLSX } from "@/lib/csv-export";
 import { looksLikeXlsx, readTextFile } from "@/lib/file-import";
 import { reportActivity } from "@/lib/report-activity";
@@ -57,6 +57,7 @@ const SECTION_ITEMS: {
 export function ValidatorApp() {
   const validator = useProfileValidator();
   const user = useCurrentUser();
+  const profileCode = normalizeProfileCode(validator.profileCode);
   const canEditCatalog = can(user.role, "edit-catalog");
   const [section, setSection] = useState<AppSection>("validador");
   const [activeTab, setActiveTab] = useState<FlowTab>("entrada");
@@ -69,12 +70,12 @@ export function ValidatorApp() {
   const handleExport = async () => {
     await exportToXLSX({
       importaVarData: validator.importaVarData,
-      profileCode: validator.profileCode,
+      profileCode,
     });
     setHasExported(true);
     reportActivity(
       "exportacao-importa-var",
-      `Exportou o Importa VAR do perfil ${validator.profileCode} (${validator.importaVarData.length} linhas)`,
+      `Exportou o Importa VAR do perfil ${profileCode} (${validator.importaVarData.length} linhas)`,
     );
   };
 
@@ -86,7 +87,7 @@ export function ValidatorApp() {
       validator.availableModules.find((m) => m.id === validator.selectedModule)?.name ?? "todos os módulos";
     reportActivity(
       "comparacao-validador",
-      `Comparou o perfil ${validator.profileCode || "(sem código)"}: ${countFunctionalityLines(text)} funcionalidades, ${moduleName}`,
+      `Comparou o perfil ${profileCode || "(sem código)"}: ${countFunctionalityLines(text)} funcionalidades, ${moduleName}`,
     );
   };
 

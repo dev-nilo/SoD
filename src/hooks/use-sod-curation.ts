@@ -31,6 +31,7 @@ export function useSodCuration() {
   const [selectedRiskId, setSelectedRiskId] = useState<string | null>(null);
   const [draftActivityIds, setDraftActivityIds] = useState<number[]>([]);
   const [saving, setSaving] = useState(false);
+  const [saveMessage, setSaveMessage] = useState<{ kind: "error" | "success"; text: string } | null>(null);
 
   const [filterStatus, setFilterStatus] = useState<SodCurationFilter>("ALL");
   const [riskSearchQuery, setRiskSearchQuery] = useState("");
@@ -76,19 +77,32 @@ export function useSodCuration() {
     [draftActivityIds, activities]
   );
 
+  const hasUnsavedChanges =
+    selectedRiskId !== null && !SodCuration.isSameActivitySet(draftActivityIds, mappings[selectedRiskId] ?? []);
+
   const selectRisk = (riskId: string) => {
+    if (riskId === selectedRiskId) return;
+    if (
+      hasUnsavedChanges &&
+      !window.confirm(`As alterações do risco ${selectedRiskId} não foram salvas. Descartar e abrir ${riskId}?`)
+    ) {
+      return;
+    }
     setSelectedRiskId(riskId);
     setDraftActivityIds(mappings[riskId] ?? []);
     setActivitySearchQuery("");
+    setSaveMessage(null);
   };
 
   const toggleDraftActivity = (activityId: number) => {
     setDraftActivityIds((prev) => SodCuration.toggleActivity(prev, activityId));
+    setSaveMessage(null);
   };
 
   const saveMapping = async () => {
     if (!selectedRiskId) return;
     setSaving(true);
+    setSaveMessage(null);
     try {
       const res = await fetch(`/api/sod-risks/${encodeURIComponent(selectedRiskId)}`, {
         method: "PUT",
@@ -96,10 +110,17 @@ export function useSodCuration() {
         body: JSON.stringify({ activityIds: draftActivityIds }),
       });
       if (!res.ok) {
-        console.error("Falha ao salvar mapeamento:", await res.text());
+        const body = await res.json().catch(() => null);
+        setSaveMessage({
+          kind: "error",
+          text: `Falha ao salvar o risco ${selectedRiskId}. ${body?.error ?? "Tente novamente."}`,
+        });
         return;
       }
       setMappings((prev) => ({ ...prev, [selectedRiskId]: draftActivityIds }));
+      setSaveMessage({ kind: "success", text: `Risco ${selectedRiskId} salvo.` });
+    } catch {
+      setSaveMessage({ kind: "error", text: `Falha ao salvar o risco ${selectedRiskId}. Verifique a conexão.` });
     } finally {
       setSaving(false);
     }
@@ -149,6 +170,9 @@ export function useSodCuration() {
         }
         return next;
       });
+      // Keep the open risk's draft in step, or saving it later would remove what was just learned.
+      const learnedHere = added.filter((l) => l.riskId === selectedRiskId).map((l) => l.activityId);
+      setDraftActivityIds((prev) => [...new Set([...prev, ...learnedHere])]);
       setLearnPreview(null);
       setLearnMessage({ kind: "success", text: `${added.length} ligação(ões) gravada(s) na matriz.` });
     } catch (err) {
@@ -187,5 +211,7 @@ export function useSodCuration() {
     toggleDraftActivity,
     saving,
     saveMapping,
+    saveMessage,
+    hasUnsavedChanges,
   };
 }

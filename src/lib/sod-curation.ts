@@ -117,3 +117,9 @@ export function planLearnedLinks(
   }
   return plan;
 }
+
+/** Whether two activity lists hold the same ids, whatever the order. */
+export function isSameActivitySet(a: number[], b: number[]): boolean {
+  const ids = new Set(a);
+  return ids.size === new Set(b).size && b.every((id) => ids.has(id));
+}

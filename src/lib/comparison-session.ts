@@ -119,13 +119,18 @@ export function selectFilteredResults(
   });
 }
 
+/** RM profile codes are uppercase; the input only looks uppercase (CSS), so what leaves the app is converted here. */
+export function normalizeProfileCode(profileCode: string): string {
+  return profileCode.trim().toUpperCase();
+}
+
 export function selectImportaVarData(rows: ComparisonRow[], profileId: string, profileCode: string): ImportaVarRow[] {
   return rows
     .map((item) => {
       if (!item.matchedItem) return null;
       return {
         id: profileId,
-        perfil: profileCode || "PERFIL_SEM_NOME",
+        perfil: normalizeProfileCode(profileCode) || "PERFIL_SEM_NOME",
         funcionalidadeId: item.matchedItem.id,
         funcionalidade: item.matchedItem.name,
       };

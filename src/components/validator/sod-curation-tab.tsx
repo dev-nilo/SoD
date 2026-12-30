@@ -203,10 +203,30 @@ export function SodCurationTab() {
                   </p>
                 </div>
 
-                <Button onClick={curation.saveMapping} disabled={curation.saving} className="self-end">
-                  <Save className="w-3.5 h-3.5" />
-                  {curation.saving ? "Salvando..." : "Salvar mapeamento"}
-                </Button>
+                <div className="flex flex-wrap items-center justify-end gap-3">
+                  {curation.saveMessage ? (
+                    <p
+                      role="status"
+                      className={cn(
+                        "flex items-center gap-1.5 text-xs",
+                        curation.saveMessage.kind === "error" ? "text-destructive" : "text-success"
+                      )}
+                    >
+                      {curation.saveMessage.kind === "error" ? (
+                        <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                      ) : (
+                        <Check className="w-3.5 h-3.5 shrink-0" />
+                      )}
+                      {curation.saveMessage.text}
+                    </p>
+                  ) : (
+                    curation.hasUnsavedChanges && <p className="text-xs text-warning">Alterações não salvas</p>
+                  )}
+                  <Button onClick={curation.saveMapping} disabled={curation.saving}>
+                    <Save className="w-3.5 h-3.5" />
+                    {curation.saving ? "Salvando..." : "Salvar mapeamento"}
+                  </Button>
+                </div>
               </CardContent>
             </>
           )}

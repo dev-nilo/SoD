@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  isSameActivitySet,
   planLearnedLinks,
   selectFilteredRisks,
   selectImpliedFunctionalityIds,
@@ -104,5 +105,18 @@ describe("planLearnedLinks", () => {
     expect(plan.newLinks).toEqual([]);
     expect(plan.unknownRisks).toEqual(["SOD_999"]);
     expect(plan.unknownActivities).toEqual(["Atividade inexistente"]);
+  });
+});
+
+describe("isSameActivitySet", () => {
+  it("ignores order", () => {
+    expect(isSameActivitySet([1, 2], [2, 1])).toBe(true);
+    expect(isSameActivitySet([], [])).toBe(true);
+  });
+
+  it("sees an added, removed or swapped activity", () => {
+    expect(isSameActivitySet([1], [1, 2])).toBe(false);
+    expect(isSameActivitySet([1, 2], [1])).toBe(false);
+    expect(isSameActivitySet([1, 2], [1, 3])).toBe(false);
   });
 });
