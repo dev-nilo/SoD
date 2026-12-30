@@ -66,3 +66,33 @@ describe("matching by code", () => {
     expect(isHighConfidenceDivergence(row)).toBe(true);
   });
 });
+
+describe("matching against a catalog", () => {
+  const item = (id: number, name: string, moduleId: number): VarCatalogItem => ({
+    id,
+    code: "",
+    name,
+    moduleId,
+    moduleName: `Módulo ${moduleId}`,
+  });
+  const catalog = [item(1, "[01] Cadastros", 3), item(2, "[01] Cadastros", 2), item(3, "Relatório de vendas", 2)];
+
+  it("takes the first of repeated names, within the module when there is one", () => {
+    expect(matchFunctionality("[01] Cadastros", catalog, null).matchedItem?.id).toBe(1);
+    expect(matchFunctionality("[01] Cadastros", catalog, "2").matchedItem?.id).toBe(2);
+  });
+
+  it("suggests the closest text, and nothing when all are too far", () => {
+    expect(matchFunctionality("Relatorio de venda", catalog, null)).toMatchObject({
+      status: "Divergente",
+      matchedItem: { id: 3 },
+      confidence: 89,
+    });
+    expect(matchFunctionality("Algo sem relação nenhuma", catalog, null).status).toBe("Não Encontrado");
+  });
+
+  it("sees an entry added to the catalog", () => {
+    expect(matchFunctionality("Item novo", catalog, null).matchedItem).toBeNull();
+    expect(matchFunctionality("Item novo", [item(4, "Item novo", 2), ...catalog], null).matchedItem?.id).toBe(4);
+  });
+});

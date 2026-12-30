@@ -1,5 +1,5 @@
 import { canonicalKey } from "@/lib/normalize";
-import { calculateSimilarity } from "@/lib/similarity";
+import { prepareText, similarityAtLeast, type PreparedText } from "@/lib/similarity";
 import type { ComparisonRow, MatchResult, VarCatalogItem } from "@/types";
 
 const FUZZY_MATCH_THRESHOLD = 0.72;
@@ -32,6 +32,43 @@ export function isHighConfidenceDivergence(row: ComparisonRow): boolean {
   return row.status === "Divergente" && row.confidence >= HIGH_CONFIDENCE_THRESHOLD;
 }
 
+interface CatalogIndex {
+  byName: Map<string, VarCatalogItem>;
+  byKey: Map<string, VarCatalogItem>;
+  /** By the name's leading "[...]" segment, with the item's position in the catalog. */
+  byCode: Map<string, { item: VarCatalogItem; position: number }>;
+  entries: { item: VarCatalogItem; key: PreparedText }[];
+}
+
+/**
+ * Normalizar os ~11 mil nomes do catálogo a cada linha era o que travava a
+ * tela, então isso é feito uma vez por catálogo e módulo. O cache é pela
+ * identidade do array: um catálogo alterado precisa ser um array novo, como
+ * o estado do React já exige.
+ */
+const indexCache = new WeakMap<VarCatalogItem[], Map<number | null, CatalogIndex>>();
+
+function getCatalogIndex(catalog: VarCatalogItem[], moduleId: number | null): CatalogIndex {
+  const byModule = indexCache.get(catalog) ?? new Map<number | null, CatalogIndex>();
+  indexCache.set(catalog, byModule);
+  const cached = byModule.get(moduleId);
+  if (cached) return cached;
+
+  const index: CatalogIndex = { byName: new Map(), byKey: new Map(), byCode: new Map(), entries: [] };
+  catalog.forEach((item, position) => {
+    if (moduleId !== null && item.moduleId !== moduleId) return;
+    const key = canonicalKey(item.name);
+    const code = item.name.match(/^\[[^\]]*\]/)?.[0];
+    // Em nomes repetidos vale sempre o primeiro do catálogo.
+    if (!index.byName.has(item.name)) index.byName.set(item.name, item);
+    if (!index.byKey.has(key)) index.byKey.set(key, item);
+    if (code && !index.byCode.has(code)) index.byCode.set(code, { item, position });
+    index.entries.push({ item, key: prepareText(key) });
+  });
+  byModule.set(moduleId, index);
+  return index;
+}
+
 /**
  * Motor de comparação principal: tenta casar uma linha de funcionalidade do RM
  * contra o catálogo do VAR, em ordem decrescente de rigor (exata > normalizada
@@ -45,12 +82,10 @@ export function matchFunctionality(
   const rawClean = inputFunc.trim();
 
   // Filtra por módulo se especificado, ou usa o catálogo completo
-  const filteredCatalog = targetModuleId
-    ? catalogList.filter((item) => item.moduleId === Number(targetModuleId))
-    : catalogList;
+  const index = getCatalogIndex(catalogList, targetModuleId ? Number(targetModuleId) : null);
 
   // 1. Verificação exata direta
-  const exactMatch = filteredCatalog.find((item) => item.name === rawClean);
+  const exactMatch = index.byName.get(rawClean);
   if (exactMatch) {
     return {
       status: "Exato",
@@ -63,7 +98,7 @@ export function matchFunctionality(
 
   // 2. Verificação com normalização estrutural (códigos e espaços)
   const inputKey = canonicalKey(rawClean);
-  const normalizedMatch = filteredCatalog.find((item) => canonicalKey(item.name) === inputKey);
+  const normalizedMatch = index.byKey.get(inputKey);
   if (normalizedMatch) {
     return {
       status: "Divergente",
@@ -82,9 +117,9 @@ export function matchFunctionality(
       .split(".")
       .map((p) => (p.length === 1 ? `0${p}` : p))
       .join(".")}]`;
-    const codeMatch = filteredCatalog.find(
-      (item) => item.name.startsWith(normalizedCodePattern) || item.name.startsWith(`[${rawCodeNum}]`)
-    );
+    const codeMatch = [index.byCode.get(normalizedCodePattern), index.byCode.get(`[${rawCodeNum}]`)]
+      .filter((found) => found !== undefined)
+      .sort((a, b) => a.position - b.position)[0]?.item;
     if (codeMatch) {
       const sameText = accentlessKey(rawClean) === accentlessKey(codeMatch.name);
       return {
@@ -102,16 +137,18 @@ export function matchFunctionality(
   // 4. Fuzzy matching nos candidatos do módulo
   let bestCandidate: VarCatalogItem | null = null;
   let highestScore = 0;
+  const preparedInput = prepareText(inputKey);
 
-  for (const item of filteredCatalog) {
-    const score = calculateSimilarity(inputKey, canonicalKey(item.name));
-    if (score > highestScore) {
+  for (const { item, key } of index.entries) {
+    // Abaixo do limiar, ou sem superar o melhor até aqui, a nota exata não muda o resultado.
+    const score = similarityAtLeast(preparedInput, key, Math.max(FUZZY_MATCH_THRESHOLD, highestScore));
+    if (score !== null && score > highestScore) {
       highestScore = score;
       bestCandidate = item;
     }
   }
 
-  if (bestCandidate && highestScore >= FUZZY_MATCH_THRESHOLD) {
+  if (bestCandidate) {
     return {
       status: "Divergente",
       rawInput: rawClean,
