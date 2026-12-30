@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isHighConfidenceDivergence } from "@/lib/match-engine";
+import { isHighConfidenceDivergence, matchFunctionality } from "@/lib/match-engine";
 import type { ComparisonRow, VarCatalogItem } from "@/types";
 
 const catalogItem: VarCatalogItem = {
@@ -44,5 +44,25 @@ describe("isHighConfidenceDivergence", () => {
     expect(isHighConfidenceDivergence(makeRow({ status: "Não Encontrado", matchedItem: null, confidence: 0 }))).toBe(
       false
     );
+  });
+});
+
+describe("matching by code", () => {
+  const catalog: VarCatalogItem[] = [
+    { id: 396, code: "[05.04.04.01]", name: "[05.04.04.01] Retorno Cobrança", moduleId: 7, moduleName: "TOTVS Educacional" },
+  ];
+  const match = (input: string) => makeRow(matchFunctionality(input, catalog, null));
+
+  it("suggests an item that shares only the code, but keeps it out of the bulk approval", () => {
+    const row = match("[05.04.04.01] Excluir todos os pagamentos aprovados");
+    expect(row.status).toBe("Divergente");
+    expect(row.matchedItem?.id).toBe(396);
+    expect(isHighConfidenceDivergence(row)).toBe(false);
+  });
+
+  it("still bulk-approves the same text written without accents", () => {
+    const row = match("[5.4.4.1] Retorno Cobranca");
+    expect(row.matchedItem?.id).toBe(396);
+    expect(isHighConfidenceDivergence(row)).toBe(true);
   });
 });

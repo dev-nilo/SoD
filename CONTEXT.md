@@ -29,7 +29,7 @@ Provenance recording how a row reached `Exato` through user action, not a second
 _Avoid_: acceptedOverride, approval.
 
 **High-Confidence Divergence**:
-A Divergente row whose match confidence clears the threshold for structural certainty (formatting or hierarchical-code differences only, not textual guesswork). These rows can be approved in one batch action instead of row by row.
+A Divergente row whose match confidence clears the threshold for structural certainty (formatting, code-padding or accent differences only, not textual guesswork). A row that shares only the hierarchical code, with different text, is not one. These rows can be approved in one batch action instead of row by row.
 _Avoid_: auto-accept, high score.
 
 **Profile**:

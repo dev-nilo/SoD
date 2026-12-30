@@ -6,11 +6,22 @@ const FUZZY_MATCH_THRESHOLD = 0.72;
 
 /**
  * Divergências com confiança igual ou acima disso vêm de correspondências
- * estruturais (formatação ou código hierárquico idêntico), que na prática
- * apontam o mesmo item do catálogo. Abaixo disso, a confiança vem só de similaridade
+ * estruturais (formatação, ou código hierárquico idêntico com o mesmo texto a
+ * menos de acentos), que na prática apontam o mesmo item do catálogo. Abaixo disso, a confiança vem só de similaridade
  * textual e merece revisão manual antes de aprovar.
  */
 const HIGH_CONFIDENCE_THRESHOLD = 90;
+
+/** Mesmo código com texto diferente: vira sugestão, mas fica fora da aprovação em lote. */
+const CODE_ONLY_CONFIDENCE = 80;
+
+/** canonicalKey sem acentos: "Retorno Cobranca" e "Retorno Cobrança" são o mesmo texto. */
+function accentlessKey(str: string): string {
+  return canonicalKey(str)
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .trim();
+}
 
 /**
  * Elegível para aprovação em lote: uma divergência ainda não resolvida cuja
@@ -75,12 +86,15 @@ export function matchFunctionality(
       (item) => item.name.startsWith(normalizedCodePattern) || item.name.startsWith(`[${rawCodeNum}]`)
     );
     if (codeMatch) {
+      const sameText = accentlessKey(rawClean) === accentlessKey(codeMatch.name);
       return {
         status: "Divergente",
         rawInput: rawClean,
         matchedItem: codeMatch,
-        confidence: 90,
-        reason: "Código hierárquico idêntico encontrado com ligeira variação no texto da funcionalidade.",
+        confidence: sameText ? HIGH_CONFIDENCE_THRESHOLD : CODE_ONLY_CONFIDENCE,
+        reason: sameText
+          ? "Código hierárquico idêntico, com diferença só de acentuação no texto."
+          : "Mesmo código hierárquico, mas o texto é diferente. Confira antes de aprovar.",
       };
     }
   }

@@ -6,6 +6,7 @@ import {
   applyOverrides,
   assignManualMatch,
   buildComparisonRows,
+  carryOverrides,
   countFunctionalityLines,
   selectFilteredResults,
   selectImportaVarData,
@@ -92,6 +93,26 @@ describe("applyOverrides", () => {
 
     const rebuiltRows = [makeRow({ rowId: "a", status: "Divergente", confidence: 80 })];
     expect(applyOverrides(rebuiltRows, overrides)[0].status).toBe("Exato");
+  });
+});
+
+describe("carryOverrides", () => {
+  const overrides = assignManualMatch({}, "row-0", catalog[0]);
+
+  it("drops every decision when another file is compared", () => {
+    const next = carryOverrides("[1] Cadastro", "[01.01] Específicos", overrides);
+    expect(next).toEqual({});
+
+    const rows = applyOverrides(buildComparisonRows("[01.01] Específicos", catalog, null), next);
+    expect(rows[0].matchedItem?.id).toBe(9021);
+  });
+
+  it("drops decisions when a line is inserted, since rows shift", () => {
+    expect(carryOverrides("a\nb", "novo\na\nb", overrides)).toEqual({});
+  });
+
+  it("keeps decisions when the lines are the same", () => {
+    expect(carryOverrides("a\nb", "a\r\n\n b \n", overrides)).toBe(overrides);
   });
 });
 

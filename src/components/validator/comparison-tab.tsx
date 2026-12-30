@@ -82,7 +82,7 @@ export function ComparisonTab({
             <Button
               variant="warning"
               onClick={onAcceptHighConfidenceDivergences}
-              title="Mesmo item do catálogo, só formatação ou código"
+              title="Mesmo item do catálogo, só formatação ou acentuação"
             >
               <CheckCheck className="w-3.5 h-3.5" />
               Aceitar alta confiança ({highConfidenceCount})

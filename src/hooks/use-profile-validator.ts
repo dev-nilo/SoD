@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useVarCatalog } from "@/hooks/use-var-catalog";
 import * as ComparisonSession from "@/lib/comparison-session";
 import type { OverrideMap } from "@/lib/comparison-session";
@@ -23,16 +23,21 @@ export function useProfileValidator() {
   // Sessão de comparação
   const [rawInputText, setRawInputText] = useState("");
   // baseRows: matches recomputados sempre que módulo/catálogo mudam.
-  // overrides: decisões do usuário, mantidas à parte para nunca serem
+  // overrides: decisões do usuário, mantidas à parte para não serem
   // perdidas por um recompute (ex: adicionar item ao catálogo mid-sessão).
+  // Só caem quando o texto comparado muda; ver carryOverrides.
   const [baseRows, setBaseRows] = useState<ComparisonRow[]>([]);
   const [overrides, setOverrides] = useState<OverrideMap>({});
+  const comparedText = useRef("");
   const [filterStatus, setFilterStatus] = useState<FilterStatus>("ALL");
   const [searchQuery, setSearchQuery] = useState("");
 
   const executeComparison = (textOverride?: string) => {
     const text = textOverride ?? rawInputText;
     const moduleId = selectedModule === "0" ? null : selectedModule;
+    const previousText = comparedText.current;
+    comparedText.current = text;
+    setOverrides((prev) => ComparisonSession.carryOverrides(previousText, text, prev));
     setBaseRows(ComparisonSession.buildComparisonRows(text, varCatalog, moduleId));
   };
 

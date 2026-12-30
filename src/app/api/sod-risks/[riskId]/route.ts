@@ -25,9 +25,16 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
 
   const db = getDb();
 
-  await db.delete(sodRiskActivities).where(eq(sodRiskActivities.riskId, riskId));
+  // db.batch runs as one transaction: if the insert fails, the delete is
+  // rolled back and the risk keeps the mapping it had.
+  const clear = db.delete(sodRiskActivities).where(eq(sodRiskActivities.riskId, riskId));
   if (activityIds.length > 0) {
-    await db.insert(sodRiskActivities).values(activityIds.map((activityId) => ({ riskId, activityId })));
+    await db.batch([
+      clear,
+      db.insert(sodRiskActivities).values(activityIds.map((activityId) => ({ riskId, activityId }))),
+    ]);
+  } else {
+    await clear;
   }
 
   await logActivity(

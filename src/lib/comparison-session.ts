@@ -53,6 +53,18 @@ export function applyOverrides(rows: ComparisonRow[], overrides: OverrideMap): C
   });
 }
 
+/**
+ * Decisions are keyed by row position, so they only make sense for the text
+ * they were made on. Same lines (e.g. only the module changed): kept.
+ * Different lines (another file, edited input): all dropped, or row 1 of the
+ * new text would silently inherit what was approved for row 1 of the old one.
+ */
+export function carryOverrides(previousText: string, nextText: string, overrides: OverrideMap): OverrideMap {
+  const sameLines =
+    splitFunctionalityLines(previousText).join("\n") === splitFunctionalityLines(nextText).join("\n");
+  return sameLines ? overrides : {};
+}
+
 export function acceptSuggestion(rows: ComparisonRow[], overrides: OverrideMap, rowId: string): OverrideMap {
   const row = rows.find((r) => r.rowId === rowId);
   if (!row?.matchedItem) return overrides;
