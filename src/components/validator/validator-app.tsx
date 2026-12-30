@@ -36,10 +36,9 @@ import { useCurrentUser } from "@/components/auth/current-user-context";
 import { useProfileValidator } from "@/hooks/use-profile-validator";
 import { countFunctionalityLines, normalizeProfileCode, selectIsSessionResolved } from "@/lib/comparison-session";
 import { exportToXLSX } from "@/lib/csv-export";
-import { looksLikeXlsx, readTextFile } from "@/lib/file-import";
+import { readFunctionalityFile } from "@/lib/functionality-list";
 import { reportActivity } from "@/lib/report-activity";
 import { can } from "@/lib/user-rules";
-import { parseSpreadsheetFile } from "@/lib/xlsx-import";
 import type { ComparisonRow } from "@/types";
 
 type FlowTab = "entrada" | "comparacao" | "exportar";
@@ -82,6 +81,7 @@ export function ValidatorApp() {
   const goToComparacao = (textOverride?: string) => {
     const text = textOverride ?? validator.rawInputText;
     validator.executeComparison(textOverride);
+    setHasExported(false);
     setActiveTab("comparacao");
     const moduleName =
       validator.availableModules.find((m) => m.id === validator.selectedModule)?.name ?? "todos os módulos";
@@ -103,11 +103,7 @@ export function ValidatorApp() {
   };
 
   const handleFileUpload = (file: File) => {
-    const parsed = looksLikeXlsx(file)
-      ? parseSpreadsheetFile(file)
-      : readTextFile(file);
-
-    parsed.then(applyUploadedText).catch((err) => {
+    readFunctionalityFile(file).then(applyUploadedText).catch((err) => {
       window.alert(
         err instanceof Error ? err.message : "Falha ao processar o arquivo.",
       );
@@ -180,6 +176,7 @@ export function ValidatorApp() {
                   onSelectedModuleChange={validator.setSelectedModule}
                   availableModules={validator.availableModules}
                   onContinue={() => goToComparacao()}
+                  canContinue={countFunctionalityLines(validator.rawInputText) > 0}
                 />
               </div>
 

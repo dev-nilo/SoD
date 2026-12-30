@@ -25,9 +25,23 @@ function readAsArrayBuffer(file: File): Promise<ArrayBuffer> {
   });
 }
 
+/**
+ * SheetJS reads any text as if it were a sheet, so a renamed or corrupted
+ * ".xlsx" would import as garbage instead of failing. Only ".xlsx" is held to
+ * this: systems do export HTML or tab-separated text with an ".xls" name.
+ */
+export function isBrokenXlsx(fileName: string, data: ArrayBuffer): boolean {
+  if (!/\.xlsx$/i.test(fileName)) return false;
+  const bytes = new Uint8Array(data);
+  const isZip = bytes[0] === 0x50 && bytes[1] === 0x4b;
+  const isOldExcel = bytes[0] === 0xd0 && bytes[1] === 0xcf;
+  return !isZip && !isOldExcel;
+}
+
 /** Reads the first sheet of a .xlsx/.xls file into its raw rows. */
 export async function readWorkbookRows(file: File): Promise<unknown[][]> {
   const [XLSX, data] = await Promise.all([import("xlsx"), readAsArrayBuffer(file)]);
+  if (isBrokenXlsx(file.name, data)) throw new Error("O arquivo não é uma planilha .xlsx válida.");
   try {
     const workbook = XLSX.read(data, { type: "array" });
     const sheet = workbook.Sheets[workbook.SheetNames[0]];
@@ -37,19 +51,21 @@ export async function readWorkbookRows(file: File): Promise<unknown[][]> {
   }
 }
 
+/**
+ * Decodes a text file. Excel in Portuguese saves ".csv" as Windows-1252, not
+ * UTF-8, and reading that as UTF-8 silently turns every accent into "\uFFFD".
+ */
+export function decodeText(data: ArrayBuffer): string {
+  const bytes = new Uint8Array(data);
+  if (bytes[0] === 0xff && bytes[1] === 0xfe) return new TextDecoder("utf-16le").decode(data);
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(data);
+  } catch {
+    return new TextDecoder("windows-1252").decode(data);
+  }
+}
+
 /** Reads a file as plain text. */
-export function readTextFile(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const text = event.target?.result;
-      if (typeof text !== "string") {
-        reject(new Error("Falha ao ler o arquivo."));
-        return;
-      }
-      resolve(text);
-    };
-    reader.onerror = () => reject(new Error("Falha ao ler o arquivo."));
-    reader.readAsText(file);
-  });
+export async function readTextFile(file: File): Promise<string> {
+  return decodeText(await readAsArrayBuffer(file));
 }

@@ -17,6 +17,7 @@ interface ProfileSettingsBarProps {
   onSelectedModuleChange: (value: string) => void;
   availableModules: ModuleOption[];
   onContinue: () => void;
+  canContinue: boolean;
 }
 
 export function ProfileSettingsBar({
@@ -28,6 +29,7 @@ export function ProfileSettingsBar({
   onSelectedModuleChange,
   availableModules,
   onContinue,
+  canContinue,
 }: ProfileSettingsBarProps) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-4 gap-4 p-4 rounded-xl bg-muted/40 border border-border">
@@ -70,7 +72,7 @@ export function ProfileSettingsBar({
       </div>
 
       <div className="flex items-end">
-        <Button onClick={onContinue} className="w-full justify-center py-2">
+        <Button onClick={onContinue} disabled={!canContinue} className="w-full justify-center py-2">
           Continuar para Comparação
           <ArrowRight className="w-4 h-4" />
         </Button>

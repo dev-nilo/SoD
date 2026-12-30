@@ -1,7 +1,7 @@
 import { readWorkbookRows } from "@/lib/file-import";
 import type { ProfileFunctionalityRow, ReportRiskRow } from "@/types";
 
-const REQUIRED_HEADERS = ["Perfil", "Sistema", "Funcionalidade", "Status"];
+export const PROFILE_REPORT_HEADERS = ["Perfil", "Sistema", "Funcionalidade", "Status"];
 
 export const RISK_SECTION_TITLE = "Riscos SoD para perfil";
 
@@ -14,7 +14,7 @@ const cell = (value: unknown) => String(value ?? "").trim();
  * which is also where that report's own risk section starts, if it has one.
  */
 export function extractProfileRows(rows: unknown[][]): ProfileFunctionalityRow[] {
-  const headerIndex = rows.findIndex((row) => REQUIRED_HEADERS.every((label) => row.includes(label)));
+  const headerIndex = rows.findIndex((row) => PROFILE_REPORT_HEADERS.every((label) => row.includes(label)));
   if (headerIndex === -1) {
     throw new Error(
       "Não foi possível encontrar o cabeçalho (Perfil / Sistema / Funcionalidade / Status) no relatório."
@@ -22,7 +22,7 @@ export function extractProfileRows(rows: unknown[][]): ProfileFunctionalityRow[]
   }
 
   const header = rows[headerIndex] as unknown[];
-  const [perfilCol, sistemaCol, funcionalidadeCol, statusCol] = REQUIRED_HEADERS.map((label) =>
+  const [perfilCol, sistemaCol, funcionalidadeCol, statusCol] = PROFILE_REPORT_HEADERS.map((label) =>
     header.indexOf(label)
   );
 
